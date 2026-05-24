@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RealHR Admin Console</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="brand-block">
+        <div class="brand-icon">RH</div>
+        <div>
+          <h1>RealHR Admin</h1>
+          <p>Multi-company workforce command center</p>
+        </div>
+      </div>
+      <form id="loginForm" class="stack">
+        <label>Email</label>
+        <input id="email" type="email" value="admin@realhr.com" required />
+        <label>Password</label>
+        <input id="password" type="password" value="Admin@123" required />
+        <button type="submit">Sign In</button>
+      </form>
+      <p id="loginError" class="error"></p>
+    </div>
+  </div>
+
+  <div id="adminView" class="hidden app-layout">
+    <aside class="sidebar">
+      <div>
+        <h2>RealHR</h2>
+        <p id="adminIdentity" class="muted"></p>
+      </div>
+      <div>
+        <label class="label">Active Company</label>
+        <select id="companySelect"></select>
+      </div>
+      <nav class="menu">
+        <button class="menu-btn active" data-tab="overviewTab">Overview</button>
+        <button class="menu-btn" data-tab="analyticsTab">Company Analytics</button>
+        <button class="menu-btn" data-tab="activitiesTab">Recent Activities</button>
+        <button class="menu-btn" data-tab="attendanceTab">Attendance</button>
+        <button class="menu-btn" data-tab="companiesTab">Companies</button>
+        <button class="menu-btn" data-tab="sopTab">SOP Dashboard</button>
+        <button class="menu-btn" data-tab="departmentsTab">Departments</button>
+        <button class="menu-btn" data-tab="usersTab">Users</button>
+        <button class="menu-btn" data-tab="leaveTab">Leave Approvals</button>
+        <button class="menu-btn" data-tab="payrollTab">Payroll</button>
+        <button class="menu-btn" data-tab="performanceTab">Performance</button>
+        <button class="menu-btn" data-tab="announcementsTab">Announcements</button>
+      </nav>
+      <button id="logoutBtn" class="ghost danger">Logout</button>
+    </aside>
+
+    <main class="main">
+      <section id="overviewTab" class="tab active">
+        <div class="hero">
+          <h3>Admin Dashboard</h3>
+          <p>Create companies, control SOPs, assign departments and managers, and manage workforce roles from one modern workspace.</p>
+        </div>
+        <div id="statsGrid" class="stats"></div>
+        <div class="panel-grid two mt">
+          <div class="panel">
+            <h3>Company Analytics</h3>
+            <div id="analyticsMini" class="mini-cards"></div>
+          </div>
+          <div class="panel">
+            <h3>Recent Activities</h3>
+            <div id="activityMini" class="feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="analyticsTab" class="tab">
+        <div class="panel">
+          <h3>Company Analytics</h3>
+          <div id="analyticsGrid" class="stats"></div>
+        </div>
+      </section>
+
+      <section id="activitiesTab" class="tab">
+        <div class="panel">
+          <h3>Recent Activities</h3>
+          <div id="activityFeed" class="feed"></div>
+        </div>
+      </section>
+
+      <section id="attendanceTab" class="tab">
+        <div class="panel-grid two">
+          <div class="panel">
+            <h3>Attendance Filters</h3>
+            <form id="attendanceFilterForm" class="stack">
+              <select name="period" id="attendancePeriod">
+                <option value="today">Today</option>
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+                <option value="custom">Custom Range</option>
+              </select>
+              <input name="name" id="attendanceName" placeholder="Employee name" />
+              <input name="department" id="attendanceDepartment" list="attendanceDepartmentList" placeholder="Department" />
+              <datalist id="attendanceDepartmentList"></datalist>
+              <div class="dual">
+                <input name="fromDate" id="attendanceFrom" type="date" />
+                <input name="toDate" id="attendanceTo" type="date" />
+              </div>
+              <div class="dual">
+                <button type="submit">Apply Filters</button>
+                <button id="attendanceClearBtn" type="button" class="ghost-dark">Clear</button>
+              </div>
+            </form>
+          </div>
+          <div class="panel">
+            <div class="attendance-head">
+              <h3>Staff Attendance</h3>
+              <div class="attendance-meta">
+                <span id="attendanceCount" class="badge neutral">0 records</span>
+                <button id="attendanceRefreshBtn" type="button" class="action-btn">Refresh</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table" id="attendanceTable">
+                <thead>
+                  <tr><th>Date</th><th>Employee</th><th>Department</th><th>Check In</th><th>Check Out</th><th>Status</th></tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="companiesTab" class="tab">
+        <div class="panel-grid two">
+          <div class="panel">
+            <h3>Create Company</h3>
+            <form id="companyForm" class="stack">
+              <input name="name" placeholder="Company Name" required />
+              <input name="code" placeholder="Company Code (e.g., ACME-NP)" required />
+              <input name="industry" placeholder="Industry" required />
+              <input name="contactEmail" placeholder="Contact Email" type="email" required />
+              <input name="contactPhone" placeholder="Contact Phone" required />
+              <textarea name="address" placeholder="Address" rows="3"></textarea>
+              <div class="dual">
+                <input name="officeLatitude" placeholder="Office Latitude" type="number" step="any" />
+                <input name="officeLongitude" placeholder="Office Longitude" type="number" step="any" />
+              </div>
+              <input name="officeRadiusMeters" placeholder="Office Radius (meters)" type="number" min="1" value="200" />
+              <button type="submit">Create Company</button>
+              <p id="companyMsg" class="small-msg"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>All Companies</h3>
+            <table class="table" id="companiesTable">
+              <thead>
+                <tr><th>Name</th><th>Code</th><th>Industry</th><th>Office</th><th>Radius</th><th>Contact</th><th>Actions</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="sopTab" class="tab">
+        <div class="panel-grid two">
+          <div class="panel">
+            <h3>Create SOP</h3>
+            <form id="sopForm" class="stack">
+              <input name="title" placeholder="SOP Title" required />
+              <textarea name="objective" placeholder="Objective" rows="3" required></textarea>
+              <textarea name="scope" placeholder="Scope" rows="3" required></textarea>
+              <select name="ownerDepartmentId" id="sopDepartmentSelect"></select>
+              <select name="ownerManagerId" id="sopManagerSelect"></select>
+              <select name="status">
+                <option value="Draft">Draft</option>
+                <option value="Review">Review</option>
+                <option value="Published">Published</option>
+              </select>
+              <input name="version" placeholder="Version" value="1.0" />
+              <button type="submit">Create SOP</button>
+              <p id="sopMsg" class="small-msg"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>SOP Dashboard</h3>
+            <table class="table" id="sopTable">
+              <thead>
+                <tr><th>Title</th><th>Status</th><th>Version</th><th>Department</th><th>Manager</th><th>Actions</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="departmentsTab" class="tab">
+        <div class="panel-grid two">
+          <div class="panel">
+            <h3>Create Department</h3>
+            <form id="departmentForm" class="stack">
+              <input name="name" placeholder="Department Name" required />
+              <select name="managerUserId" id="departmentManagerSelect"></select>
+              <button type="submit">Create Department</button>
+              <p id="departmentMsg" class="small-msg"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Department Managers</h3>
+            <table class="table" id="departmentsTable">
+              <thead><tr><th>Department</th><th>Manager</th><th>Actions</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="usersTab" class="tab">
+        <div class="panel-grid two">
+          <div class="panel">
+            <h3>Create User</h3>
+            <form id="createUserForm" class="stack">
+              <input name="fullName" placeholder="Full Name" required />
+              <input name="email" placeholder="Email" type="email" required />
+              <input name="password" placeholder="Password" type="password" required />
+              <select name="role" required>
+                <option value="employee">Staff</option>
+                <option value="department_manager">Department Manager</option>
+                <option value="hr_manager">HR Manager</option>
+                <option value="super_admin">Super Admin</option>
+              </select>
+              <select name="departmentId" id="userDepartmentSelect"></select>
+              <select name="managerUserId" id="userManagerSelect"></select>
+              <input name="designation" placeholder="Designation" />
+              <input name="phone" placeholder="Phone" />
+              <button type="submit">Create User</button>
+              <p id="createUserMsg" class="small-msg"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Company Users</h3>
+            <table class="table" id="usersTable">
+              <thead>
+                <tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="leaveTab" class="tab">
+        <div class="panel">
+          <h3>Leave Approval Queue</h3>
+          <table class="table" id="leavesTable">
+            <thead>
+              <tr><th>Employee</th><th>Type</th><th>Period</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="payrollTab" class="tab">
+        <div class="panel">
+          <h3>Payroll Management</h3>
+          <table class="table" id="payrollTable">
+            <thead>
+              <tr><th>Employee</th><th>Month</th><th>Gross</th><th>Deduction</th><th>Net</th><th>Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="performanceTab" class="tab">
+        <div class="panel">
+          <h3>Performance Management</h3>
+          <table class="table" id="performanceTable">
+            <thead>
+              <tr><th>Employee</th><th>Title</th><th>Progress</th><th>Actions</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="announcementsTab" class="tab">
+        <div class="panel-grid two">
+          <div class="panel">
+            <h3>Create Announcement</h3>
+            <form id="announcementForm" class="stack">
+              <input name="title" placeholder="Announcement Title" required />
+              <textarea name="message" placeholder="Announcement message" rows="4"></textarea>
+              <button type="submit">Publish</button>
+              <p id="announcementMsg" class="small-msg"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Announcements</h3>
+            <table class="table" id="announcementsTable">
+              <thead>
+                <tr><th>Title</th><th>Message</th><th>Created</th><th>Actions</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
