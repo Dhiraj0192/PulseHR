@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +7,12 @@ import 'package:pulsehr/src/core/providers.dart';
 import 'package:pulsehr/src/features/self_service/employee_directory_page.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:pulsehr/src/core/design/app_colors.dart';
+import 'package:pulsehr/src/core/design/app_radius.dart';
+import 'package:pulsehr/src/core/design/app_spacing.dart';
+import 'package:pulsehr/src/core/widgets/app_button.dart';
+import 'package:pulsehr/src/core/widgets/app_card.dart';
+import 'package:pulsehr/src/core/widgets/app_badge.dart';
 
 class SelfServicePage extends ConsumerStatefulWidget {
   const SelfServicePage({super.key});
@@ -22,6 +27,8 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final profileAsync = ref.watch(selfProfileProvider);
     final docsAsync = ref.watch(selfDocumentsProvider);
 
@@ -34,35 +41,22 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
           );
         }
         return ListView(
-          padding: const EdgeInsets.only(top: 8, bottom: 16),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           children: [
-            Card(
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-                side: BorderSide(color: Colors.white.withValues(alpha: 0.28)),
-              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
               child: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomRight,
-                    colors: [
-                      const Color(0xFF0C5670),
-                      const Color(0xFF1684A6),
-                      const Color(0xFF36C3DD),
-                    ],
+                    colors: isDark
+                        ? [AppColors.surfaceVariantDark, const Color(0xFF334155)]
+                        : [const Color(0xFF0F6B8A), const Color(0xFF1E293B)],
                   ),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF0B5B77).withValues(alpha: 0.25),
-                      blurRadius: 18,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
+                  borderRadius: AppRadius.borderLG,
                 ),
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -74,71 +68,51 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.14),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.18),
-                                  ),
+                                  color: Colors.white.withValues(alpha: 0.12),
+                                  borderRadius: AppRadius.borderFull,
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
                                 ),
-                                child: const Text(
+                                child: Text(
                                   'PROFILE OVERVIEW',
-                                  style: TextStyle(
+                                  style: theme.textTheme.labelMedium?.copyWith(
                                     color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w800,
                                     letterSpacing: 1.1,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 14),
+                              AppSpacing.gapH12,
                               Text(
                                 profile.name,
-                                style: Theme.of(context).textTheme.headlineSmall
-                                    ?.copyWith(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                              const SizedBox(height: 6),
+                              AppSpacing.gapH4,
                               Text(
                                 profile.designation,
                                 style: const TextStyle(
                                   color: Color(0xFFE5FBFF),
-                                  fontSize: 17,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              const SizedBox(height: 18),
-                              _profileDetail(
-                                label: 'Phone',
-                                value: profile.phone,
-                              ),
-                              const SizedBox(height: 10),
-                              _profileDetail(
-                                label: 'Email',
-                                value: profile.email,
-                              ),
-                              const SizedBox(height: 10),
+                              AppSpacing.gapH16,
+                              _profileDetail(label: 'Phone', value: profile.phone),
+                              AppSpacing.gapH8,
+                              _profileDetail(label: 'Email', value: profile.email),
+                              AppSpacing.gapH8,
                               Row(
                                 children: [
-                                  Expanded(
-                                    child: _profileDetail(
-                                      label: 'Shift',
-                                      value: profile.shiftName,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
+                                  Expanded(child: _profileDetail(label: 'Shift', value: profile.shiftName)),
+                                  AppSpacing.gapW10,
                                   Expanded(
                                     child: _profileDetail(
                                       label: 'Timing',
-                                      value:
-                                          profile.shiftStartTime == '-' ||
-                                              profile.shiftEndTime == '-'
+                                      value: profile.shiftStartTime == '-' || profile.shiftEndTime == '-'
                                           ? 'Not assigned'
                                           : '${profile.shiftStartTime} - ${profile.shiftEndTime}',
                                     ),
@@ -148,91 +122,58 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 14),
+                        AppSpacing.gapW16,
                         Column(
                           children: [
                             Container(
                               padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.45),
-                                  width: 2,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.12),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.45), width: 2),
                               ),
                               child: _AvatarPreview(
                                 imageData: profile.avatarImage,
-                                radius: 50,
+                                radius: 46,
                               ),
                             ),
-                            const SizedBox(height: 14),
-                            FilledButton.tonalIcon(
-                              onPressed: _avatarUploading
-                                  ? null
-                                  : _pickAndUploadAvatar,
-                              style: FilledButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(
-                                  alpha: 0.16,
-                                ),
+                            AppSpacing.gapH12,
+                            ElevatedButton.icon(
+                              onPressed: _avatarUploading ? null : _pickAndUploadAvatar,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white.withValues(alpha: 0.16),
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(18),
-                                  side: BorderSide(
-                                    color: Colors.white.withValues(alpha: 0.24),
-                                  ),
+                                  borderRadius: AppRadius.borderFull,
+                                  side: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
                                 ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 18,
-                                  vertical: 12,
-                                ),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                               ),
                               icon: _avatarUploading
                                   ? const SizedBox(
                                       width: 14,
                                       height: 14,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
+                                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                     )
-                                  : const Icon(
-                                      Icons.photo_camera_outlined,
-                                      size: 16,
-                                    ),
-                              label: const Text('Avatar'),
+                                  : const Icon(Icons.photo_camera_outlined, size: 14),
+                              label: const Text('Avatar', style: TextStyle(fontSize: 12)),
                             ),
                           ],
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
+                    AppSpacing.gapH16,
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.16),
-                        ),
+                        borderRadius: AppRadius.borderLG,
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.badge_outlined,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 10),
+                          const Icon(Icons.badge_outlined, color: Colors.white, size: 18),
+                          AppSpacing.gapW10,
                           Expanded(
                             child: Text(
                               'Employee Code',
@@ -292,17 +233,17 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stackTrace) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.xxl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 32),
-              const SizedBox(height: 12),
+              const Icon(Icons.error_outline_rounded, size: 32, color: AppColors.error),
+              AppSpacing.gapH12,
               Text('Unable to load profile: $error'),
-              const SizedBox(height: 12),
-              FilledButton(
+              AppSpacing.gapH24,
+              AppButton.primary(
+                label: 'Retry',
                 onPressed: () => ref.invalidate(selfProfileProvider),
-                child: const Text('Retry'),
               ),
             ],
           ),
@@ -315,143 +256,83 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
     AsyncValue<List<EmployeeDocument>> docsAsync,
     EmployeeProfile profile,
   ) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return docsAsync.when(
       data: (docs) {
         final required = profile.requiredDocuments;
-        final uploadedTypes = docs
-            .map((item) => item.documentType.toLowerCase())
-            .toSet();
-        final remaining = required
-            .where((item) => !uploadedTypes.contains(item.toLowerCase()))
-            .toList();
-        final completion = required.isEmpty
-            ? 100
-            : ((required.length - remaining.length) / required.length * 100)
-                  .round();
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(14),
+        final uploadedTypes = docs.map((item) => item.documentType.toLowerCase()).toSet();
+        final remaining = required.where((item) => !uploadedTypes.contains(item.toLowerCase())).toList();
+        final completion = required.isEmpty ? 100 : ((required.length - remaining.length) / required.length * 100).round();
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+          child: AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Document Status',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: 8),
+                AppSpacing.gapH12,
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
                   children: [
-                    _statusTag(
-                      text: 'Uploaded ${docs.length}',
-                      color: const Color(0xFFDCFCE7),
-                      textColor: const Color(0xFF166534),
-                    ),
-                    _statusTag(
-                      text: 'Required ${required.length}',
-                      color: const Color(0xFFE0F2FE),
-                      textColor: const Color(0xFF0C4A6E),
-                    ),
-                    _statusTag(
-                      text: 'Pending ${remaining.length}',
-                      color: remaining.isEmpty
-                          ? const Color(0xFFDCFCE7)
-                          : const Color(0xFFFEF3C7),
-                      textColor: remaining.isEmpty
-                          ? const Color(0xFF166534)
-                          : const Color(0xFF92400E),
-                    ),
-                    _statusTag(
-                      text: '$completion% Complete',
-                      color: const Color(0xFFEDE9FE),
-                      textColor: const Color(0xFF5B21B6),
-                    ),
+                    _statusBadge('Uploaded: ${docs.length}', Colors.green),
+                    _statusBadge('Required: ${required.length}', Colors.blue),
+                    _statusBadge('Pending: ${remaining.length}', remaining.isEmpty ? Colors.green : Colors.orange),
+                    _statusBadge('$completion% Complete', Colors.purple),
                   ],
                 ),
                 if (required.isNotEmpty) ...[
-                  const SizedBox(height: 10),
+                  AppSpacing.gapH16,
                   Container(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF7FBFD),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFD8EAF2)),
+                      color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+                      borderRadius: AppRadius.borderLG,
+                      border: Border.all(color: isDark ? AppColors.borderDark : AppColors.borderLight),
                     ),
                     child: Column(
                       children: required.asMap().entries.map((entry) {
                         final index = entry.key;
                         final doc = entry.value;
-                        final uploaded = uploadedTypes.contains(
-                          doc.toLowerCase(),
-                        );
+                        final uploaded = uploadedTypes.contains(doc.toLowerCase());
                         return Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
                           decoration: BoxDecoration(
                             border: index == required.length - 1
                                 ? null
-                                : const Border(
+                                : Border(
                                     bottom: BorderSide(
-                                      color: Color(0xFFE5EFF4),
+                                      color: isDark ? AppColors.borderDark : AppColors.borderLight,
                                     ),
                                   ),
                           ),
                           child: Row(
                             children: [
-                              Container(
-                                width: 32,
-                                height: 32,
-                                decoration: BoxDecoration(
-                                  color: uploaded
-                                      ? const Color(0xFFDCFCE7)
-                                      : const Color(0xFFFFF7ED),
-                                  shape: BoxShape.circle,
-                                ),
+                              CircleAvatar(
+                                radius: 14,
+                                backgroundColor: uploaded ? AppColors.success.withValues(alpha: 0.12) : Colors.orange.withValues(alpha: 0.12),
                                 child: Icon(
-                                  uploaded
-                                      ? Icons.check_rounded
-                                      : Icons.schedule_rounded,
-                                  size: 18,
-                                  color: uploaded
-                                      ? const Color(0xFF15803D)
-                                      : const Color(0xFFC2410C),
+                                  uploaded ? Icons.check_rounded : Icons.schedule_rounded,
+                                  size: 14,
+                                  color: uploaded ? AppColors.success : Colors.orange,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              AppSpacing.gapW12,
                               Expanded(
                                 child: Text(
                                   doc,
-                                  style: const TextStyle(
-                                    color: Color(0xFF183B4A),
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: uploaded
-                                      ? const Color(0xFFE8FFF1)
-                                      : const Color(0xFFFFF1DE),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  uploaded ? 'Uploaded' : 'Pending',
-                                  style: TextStyle(
-                                    color: uploaded
-                                        ? const Color(0xFF166534)
-                                        : const Color(0xFF9A3412),
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 12,
-                                  ),
-                                ),
+                              AppBadge(
+                                label: uploaded ? 'Uploaded' : 'Pending',
+                                backgroundColor: uploaded ? AppColors.success.withValues(alpha: 0.08) : Colors.orange.withValues(alpha: 0.08),
+                                textColor: uploaded ? AppColors.success : Colors.orange,
                               ),
                             ],
                           ),
@@ -473,10 +354,10 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
   Widget _profileDetail({required String label, required String value}) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: AppRadius.borderLG,
         border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
       ),
       child: Column(
@@ -486,19 +367,18 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
             label.toUpperCase(),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.7),
-              fontSize: 11,
+              fontSize: 10,
               letterSpacing: 0.8,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 4),
+          AppSpacing.gapH2,
           Text(
             value,
             style: const TextStyle(
               color: Colors.white,
-              height: 1.3,
-              fontWeight: FontWeight.w600,
-              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              fontSize: 15,
             ),
           ),
         ],
@@ -506,25 +386,11 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
     );
   }
 
-  Widget _statusTag({
-    required String text,
-    required Color color,
-    required Color textColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: textColor,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
-      ),
+  Widget _statusBadge(String text, Color baseColor) {
+    return AppBadge(
+      label: text,
+      backgroundColor: baseColor.withValues(alpha: 0.12),
+      textColor: baseColor,
     );
   }
 
@@ -535,16 +401,23 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
     required String subtitle,
     required VoidCallback onTap,
   }) {
-    return Card(
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: const Color(0xFFEAF3F8),
-          child: Icon(icon, size: 18),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+      child: AppCard(
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: CircleAvatar(
+            backgroundColor: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+            child: Icon(icon, size: 18, color: isDark ? AppColors.primaryDark : AppColors.primaryLight),
+          ),
+          title: Text(title, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+          subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
+          trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+          onTap: onTap,
         ),
-        title: Text(title),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-        onTap: onTap,
       ),
     );
   }
@@ -567,9 +440,7 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
       final dataUrl = 'data:$mime;base64,${base64Encode(bytes)}';
 
       setState(() => _avatarUploading = true);
-      await ref
-          .read(selfServiceRepositoryProvider)
-          .uploadAvatar(dataUrl: dataUrl);
+      await ref.read(selfServiceRepositoryProvider).uploadAvatar(dataUrl: dataUrl);
       ref.invalidate(selfProfileProvider);
       messenger.showSnackBar(
         const SnackBar(content: Text('Avatar updated successfully.')),
@@ -588,9 +459,7 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
   Future<void> _openDocumentUploadSheet() async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final requiredDocuments = await ref.read(
-        selfRequiredDocumentsProvider.future,
-      );
+      final requiredDocuments = await ref.read(selfRequiredDocumentsProvider.future);
       final documents = await ref.read(selfDocumentsProvider.future);
       if (!mounted) return;
       await showModalBottomSheet<void>(
@@ -607,15 +476,11 @@ class _SelfServicePageState extends ConsumerState<SelfServicePage> {
             final bytes = file.bytes;
             if (bytes == null || bytes.isEmpty) return;
             if (bytes.length > 8 * 1024 * 1024) {
-              throw Exception(
-                'File is too large. Use a file smaller than 8MB.',
-              );
+              throw Exception('File is too large. Use a file smaller than 8MB.');
             }
             final mime = _mimeTypeFromName(file.name);
             final dataUrl = 'data:$mime;base64,${base64Encode(bytes)}';
-            await ref
-                .read(selfServiceRepositoryProvider)
-                .uploadDocument(
+            await ref.read(selfServiceRepositoryProvider).uploadDocument(
                   documentType: documentType,
                   fileName: file.name,
                   fileData: dataUrl,
@@ -668,23 +533,22 @@ class _DocumentUploadSheetState extends State<_DocumentUploadSheet> {
   @override
   void initState() {
     super.initState();
-    _selectedType = widget.requiredDocuments.isNotEmpty
-        ? widget.requiredDocuments.first
-        : 'Document';
+    _selectedType = widget.requiredDocuments.isNotEmpty ? widget.requiredDocuments.first : 'Document';
   }
 
   @override
   Widget build(BuildContext context) {
-    final uploadedTypes = widget.documents
-        .map((item) => item.documentType.toLowerCase())
-        .toSet();
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final uploadedTypes = widget.documents.map((item) => item.documentType.toLowerCase()).toSet();
+
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
-          16,
-          8,
-          16,
-          16 + MediaQuery.of(context).viewInsets.bottom,
+          AppSpacing.lg,
+          AppSpacing.sm,
+          AppSpacing.lg,
+          AppSpacing.md + MediaQuery.of(context).viewInsets.bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -692,57 +556,50 @@ class _DocumentUploadSheetState extends State<_DocumentUploadSheet> {
           children: [
             Text(
               'Required Documents',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
-            const SizedBox(height: 10),
+            AppSpacing.gapH12,
             if (widget.requiredDocuments.isEmpty)
-              const Text(
-                'No required document configuration found for your company.',
-              )
+              const Text('No required document configuration found for your company.')
             else
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: widget.requiredDocuments.map((doc) {
                   final uploaded = uploadedTypes.contains(doc.toLowerCase());
-                  return Chip(
-                    label: Text(doc),
-                    avatar: Icon(
-                      uploaded
-                          ? Icons.check_circle_rounded
-                          : Icons.pending_outlined,
-                      size: 16,
-                      color: uploaded ? Colors.green : Colors.orange,
-                    ),
+                  return AppBadge(
+                    label: doc,
+                    icon: uploaded ? Icons.check_circle_rounded : Icons.pending_outlined,
+                    backgroundColor: uploaded ? AppColors.success.withValues(alpha: 0.12) : Colors.orange.withValues(alpha: 0.12),
+                    textColor: uploaded ? AppColors.success : Colors.orange,
                   );
                 }).toList(),
               ),
-            const SizedBox(height: 14),
+            AppSpacing.gapH16,
             DropdownButtonFormField<String>(
-              initialValue: _selectedType,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
+              value: _selectedType,
+              dropdownColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(borderRadius: AppRadius.borderMD),
                 labelText: 'Document Type',
               ),
-              items:
-                  (widget.requiredDocuments.isEmpty
-                          ? const ['Document']
-                          : widget.requiredDocuments)
-                      .map(
-                        (item) => DropdownMenuItem<String>(
-                          value: item,
-                          child: Text(item),
-                        ),
-                      )
-                      .toList(),
+              items: (widget.requiredDocuments.isEmpty ? const ['Document'] : widget.requiredDocuments)
+                  .map(
+                    (item) => DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(item),
+                    ),
+                  )
+                  .toList(),
               onChanged: (value) {
                 if (value != null) setState(() => _selectedType = value);
               },
             ),
-            const SizedBox(height: 10),
-            FilledButton.icon(
+            AppSpacing.gapH16,
+            AppButton.primary(
+              label: 'Choose File and Upload',
+              icon: Icons.upload_file_rounded,
+              isLoading: _uploading,
               onPressed: _uploading
                   ? null
                   : () async {
@@ -751,9 +608,7 @@ class _DocumentUploadSheetState extends State<_DocumentUploadSheet> {
                         await widget.onUpload(_selectedType);
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Document uploaded successfully.'),
-                          ),
+                          const SnackBar(content: Text('Document uploaded successfully.')),
                         );
                         Navigator.of(context).pop();
                       } catch (error) {
@@ -765,34 +620,32 @@ class _DocumentUploadSheetState extends State<_DocumentUploadSheet> {
                         if (mounted) setState(() => _uploading = false);
                       }
                     },
-              icon: _uploading
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.upload_file_rounded),
-              label: const Text('Choose File and Upload'),
             ),
-            const SizedBox(height: 10),
+            AppSpacing.gapH16,
             if (widget.documents.isNotEmpty)
               SizedBox(
                 height: 180,
                 child: ListView.separated(
                   itemCount: widget.documents.length,
-                  separatorBuilder: (_, index) => const SizedBox(height: 8),
+                  separatorBuilder: (_, index) => AppSpacing.gapH8,
                   itemBuilder: (context, index) {
                     final item = widget.documents[index];
-                    return ListTile(
-                      tileColor: const Color(0xFFF5FAFD),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      title: Text(item.documentType),
-                      subtitle: Text(item.fileName ?? 'Uploaded document'),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.download_rounded),
-                        onPressed: () => _shareDocument(item),
+                    return Material(
+                      type: MaterialType.transparency,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+                          borderRadius: AppRadius.borderLG,
+                          border: Border.all(color: isDark ? AppColors.borderDark : AppColors.borderLight),
+                        ),
+                        child: ListTile(
+                          title: Text(item.documentType, style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+                          subtitle: Text(item.fileName ?? 'Uploaded document', style: theme.textTheme.bodySmall),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.download_rounded),
+                            onPressed: () => _shareDocument(item),
+                          ),
+                        ),
                       ),
                     );
                   },
@@ -811,13 +664,9 @@ class _DocumentUploadSheetState extends State<_DocumentUploadSheet> {
       }
       final parts = item.fileData.split(',');
       if (parts.length < 2) throw Exception('Invalid file data');
-      final mime = parts.first
-          .replaceFirst('data:', '')
-          .replaceFirst(';base64', '');
+      final mime = parts.first.replaceFirst('data:', '').replaceFirst(';base64', '');
       final bytes = base64Decode(parts.last);
-      final name = item.fileName?.trim().isNotEmpty == true
-          ? item.fileName!
-          : 'document-${item.id}';
+      final name = item.fileName?.trim().isNotEmpty == true ? item.fileName! : 'document-${item.id}';
       final file = XFile.fromData(bytes, mimeType: mime, name: name);
       await Share.shareXFiles([file], text: 'PulseHR document');
     } catch (error) {

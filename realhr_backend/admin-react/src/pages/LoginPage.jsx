@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 export default function LoginPage({ onLogin }) {
-  const [email, setEmail] = useState('admin@realhr.com');
+  const [email, setEmail] = useState('admin@smartoffice.com');
   const [password, setPassword] = useState('Admin@123');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -22,7 +22,7 @@ export default function LoginPage({ onLogin }) {
   return (
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 p-4">
       <form onSubmit={handleSubmit} className="card w-full max-w-md p-6">
-        <h1 className="text-3xl font-black text-slate-900">PulseHR Admin</h1>
+        <h1 className="text-3xl font-black text-slate-900">SmartOffice Admin</h1>
         <p className="mt-1 text-sm text-slate-600">Multi-company command center</p>
         <div className="mt-5 space-y-3">
           <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required />

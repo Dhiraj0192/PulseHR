@@ -17,7 +17,7 @@ async function seed() {
      `INSERT INTO companies (id, name, office_latitude, office_longitude, office_radius_meters)
      VALUES (?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE name = VALUES(name), office_latitude = VALUES(office_latitude), office_longitude = VALUES(office_longitude), office_radius_meters = VALUES(office_radius_meters)`,
-    [companyId, 'RealHR Demo Company', 27.7172, 85.324, 200]
+    [companyId, 'SmartOffice Demo Company', 27.7172, 85.324, 200]
   );
 
   await db.query(
@@ -27,6 +27,8 @@ async function seed() {
       (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
      ON DUPLICATE KEY UPDATE
       full_name = VALUES(full_name),
+      email = VALUES(email),
+      employee_code = VALUES(employee_code),
       password_hash = VALUES(password_hash),
       role = VALUES(role),
       department = VALUES(department),
@@ -38,7 +40,7 @@ async function seed() {
       companyId,
       'RH-0001',
       'System Admin',
-      'admin@realhr.com',
+      'admin@smartoffice.com',
       adminPasswordHash,
       'super_admin',
       'Administration',
@@ -54,6 +56,8 @@ async function seed() {
       (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
      ON DUPLICATE KEY UPDATE
       full_name = VALUES(full_name),
+      email = VALUES(email),
+      employee_code = VALUES(employee_code),
       password_hash = VALUES(password_hash),
       role = VALUES(role),
       department = VALUES(department),
@@ -65,7 +69,7 @@ async function seed() {
       companyId,
       'RH-1182',
       'Aarav Sharma',
-      'hr.manager@realhr.com',
+      'hr.manager@smartoffice.com',
       passwordHash,
       'hr_manager',
       'Human Resources',
@@ -81,6 +85,8 @@ async function seed() {
       (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
      ON DUPLICATE KEY UPDATE
       full_name = VALUES(full_name),
+      email = VALUES(email),
+      employee_code = VALUES(employee_code),
       password_hash = VALUES(password_hash),
       role = VALUES(role),
       department = VALUES(department),
@@ -92,7 +98,7 @@ async function seed() {
       companyId,
       'RH-2201',
       'Maya Thapa',
-      'manager@realhr.com',
+      'manager@smartoffice.com',
       managerPasswordHash,
       'manager',
       'Human Resources',
@@ -211,11 +217,11 @@ async function seed() {
   );
 
   console.log('Seed completed.');
-  console.log('Login email: hr.manager@realhr.com');
+  console.log('Login email: hr.manager@smartoffice.com');
   console.log('Login password: Password@123');
-  console.log('Admin email: admin@realhr.com');
+  console.log('Admin email: admin@smartoffice.com');
   console.log('Admin password: Admin@123');
-  console.log('Manager email: manager@realhr.com');
+  console.log('Manager email: manager@smartoffice.com');
   console.log('Manager password: Manager@123');
   process.exit(0);
 }

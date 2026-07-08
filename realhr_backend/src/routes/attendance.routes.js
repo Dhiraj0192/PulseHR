@@ -102,7 +102,7 @@ router.get('/context', async (req, res, next) => {
 
     return res.status(200).json({
       data: {
-        companyName: company.name || 'PulseHR',
+        companyName: company.name || 'SmartOffice',
         officeLatitude: office.latitude,
         officeLongitude: office.longitude,
         officeRadiusMeters: office.radiusMeters,

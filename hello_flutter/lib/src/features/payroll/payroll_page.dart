@@ -1,11 +1,16 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pulsehr/src/core/models.dart';
 import 'package:pulsehr/src/core/providers.dart';
 import 'package:nepali_utils/nepali_utils.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:pulsehr/src/core/design/app_colors.dart';
+import 'package:pulsehr/src/core/design/app_radius.dart';
+import 'package:pulsehr/src/core/design/app_spacing.dart';
+import 'package:pulsehr/src/core/widgets/app_button.dart';
+import 'package:pulsehr/src/core/widgets/app_card.dart';
+import 'package:pulsehr/src/core/widgets/app_badge.dart';
 
 class PayrollPage extends ConsumerStatefulWidget {
   const PayrollPage({super.key});
@@ -21,6 +26,8 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final payslipsAsync = ref.watch(payrollPayslipsProvider);
 
     return payslipsAsync.when(
@@ -35,34 +42,34 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
         }).toList();
 
         return ListView(
-          padding: const EdgeInsets.only(top: 8, bottom: 16),
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           children: [
-            Card(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
               child: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [
-                      const Color(0xFF254D88).withValues(alpha: 0.95),
-                      const Color(0xFF3C7DCE).withValues(alpha: 0.95),
-                    ],
+                    colors: isDark
+                        ? [AppColors.surfaceVariantDark, const Color(0xFF334155)]
+                        : [const Color(0xFF1E3A8A), const Color(0xFF3B82F6)],
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: AppRadius.borderLG,
                 ),
-                padding: const EdgeInsets.all(18),
-                child: const Row(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Row(
                   children: [
                     CircleAvatar(
-                      radius: 24,
-                      backgroundColor: Colors.white24,
-                      child: Icon(Icons.payments_rounded, color: Colors.white),
+                      radius: 20,
+                      backgroundColor: Colors.white.withValues(alpha: 0.16),
+                      child: const Icon(Icons.payments_rounded, color: Colors.white),
                     ),
-                    SizedBox(width: 12),
+                    AppSpacing.gapW12,
                     Expanded(
                       child: Text(
                         'Salary, deductions, and payout history in one timeline.',
-                        style: TextStyle(
+                        style: theme.textTheme.titleMedium?.copyWith(
                           color: Colors.white,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -70,18 +77,43 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
                 ),
               ),
             ),
-            const Card(
-              child: ListTile(
-                leading: Icon(Icons.calculate_rounded),
-                title: Text('Nepal Statutory Deductions Enabled'),
-                subtitle: Text('PF 10%, SSF 1% employee, TDS slab logic ready'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+              child: AppCard(
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.calculate_rounded,
+                      color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
+                    ),
+                    AppSpacing.gapW12,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Statutory Deductions Active',
+                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          AppSpacing.gapH4,
+                          Text(
+                            'PF 10%, SSF 1% employee, TDS slab logic applied.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+              child: AppCard(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SegmentedButton<bool>(
                       segments: const [
@@ -95,14 +127,13 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
                         });
                       },
                     ),
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH16,
                     DropdownButtonFormField<String>(
-                      initialValue: _selectedMonth,
+                      value: _selectedMonth,
+                      dropdownColor: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
                       decoration: InputDecoration(
-                        labelText: _useNepaliDate
-                            ? 'महिना अनुसार फिल्टर'
-                            : 'Filter by Month',
-                        border: const OutlineInputBorder(),
+                        labelText: _useNepaliDate ? 'महिना अनुसार फिल्टर' : 'Filter by Month',
+                        border: OutlineInputBorder(borderRadius: AppRadius.borderMD),
                         isDense: true,
                       ),
                       items: monthOptions
@@ -111,9 +142,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
                               value: value,
                               child: Text(
                                 value == 'all'
-                                    ? (_useNepaliDate
-                                          ? 'सबै महिना'
-                                          : 'All Months')
+                                    ? (_useNepaliDate ? 'सबै महिना' : 'All Months')
                                     : _formatMonthKeyLabel(value),
                               ),
                             ),
@@ -131,7 +160,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
               ),
             ),
             if (filtered.isEmpty)
-              const Card(
+              const AppCard(
                 child: ListTile(
                   title: Text('No payroll data found'),
                   subtitle: Text('Try selecting another month.'),
@@ -140,37 +169,44 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
             ...filtered.map((payslip) {
               final id = payslip.id ?? '${payslip.monthKey}-${payslip.month}';
               final expanded = _expandedPayslipId == id;
-              return Card(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: () {
-                    setState(() {
-                      _expandedPayslipId = expanded ? null : id;
-                    });
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+                child: AppCard(
+                  child: InkWell(
+                    borderRadius: AppRadius.borderLG,
+                    onTap: () {
+                      setState(() {
+                        _expandedPayslipId = expanded ? null : id;
+                      });
+                    },
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            const CircleAvatar(
-                              backgroundColor: Color(0xFFEAF3F8),
-                              child: Icon(Icons.receipt_long_rounded, size: 18),
+                            CircleAvatar(
+                              backgroundColor: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+                              child: Icon(
+                                Icons.receipt_long_rounded,
+                                size: 18,
+                                color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
+                              ),
                             ),
-                            const SizedBox(width: 12),
+                            AppSpacing.gapW12,
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     _displayMonth(payslip),
-                                    style: Theme.of(context).textTheme.titleMedium,
+                                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                                   ),
+                                  AppSpacing.gapH4,
                                   Text(
-                                    'Gross: ${payslip.gross}\nDeductions: ${payslip.deductions}',
-                                    style: Theme.of(context).textTheme.bodyLarge,
+                                    'Gross: ${payslip.gross} | Deductions: ${payslip.deductions}',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -180,35 +216,40 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
                               children: [
                                 Text(
                                   payslip.net,
-                                  style: Theme.of(context).textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.bold),
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w900,
+                                    color: AppColors.success,
+                                  ),
                                 ),
                                 Icon(
                                   expanded
                                       ? Icons.keyboard_arrow_up_rounded
                                       : Icons.keyboard_arrow_down_rounded,
+                                  size: 20,
+                                  color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
                                 ),
                               ],
                             ),
                           ],
                         ),
                         if (expanded) ...[
-                          const Divider(height: 20),
+                          const Divider(height: 24),
                           Text(
-                            'Payment Type: ${payslip.paymentType?.isNotEmpty == true ? payslip.paymentType : '-'}',
+                            'Payment Mode: ${payslip.paymentType?.isNotEmpty == true ? payslip.paymentType : '-'}',
+                            style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                           ),
-                          const SizedBox(height: 8),
+                          AppSpacing.gapH12,
                           _PaymentProofPreview(proof: payslip.paymentProofImage),
                           if (payslip.paymentProofImage?.isNotEmpty == true) ...[
-                            const SizedBox(height: 10),
-                            OutlinedButton.icon(
+                            AppSpacing.gapH12,
+                            AppButton.outlined(
+                              label: 'Download Proof',
+                              icon: Icons.download_rounded,
                               onPressed: () => _downloadPaymentProof(
                                 context,
                                 payslip.paymentProofImage!,
                                 id,
                               ),
-                              icon: const Icon(Icons.download_rounded),
-                              label: const Text('Download Proof'),
                             ),
                           ],
                         ],
@@ -224,17 +265,17 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stackTrace) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.xxl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 32),
-              const SizedBox(height: 12),
+              const Icon(Icons.error_outline_rounded, size: 32, color: AppColors.error),
+              AppSpacing.gapH12,
               Text('Unable to load payroll data: $error'),
-              const SizedBox(height: 12),
-              FilledButton(
+              AppSpacing.gapH24,
+              AppButton.primary(
+                label: 'Retry',
                 onPressed: () => ref.invalidate(payrollPayslipsProvider),
-                child: const Text('Retry'),
               ),
             ],
           ),
@@ -250,8 +291,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
         months.add(payslip.monthKey!);
       }
     }
-    final sorted = months.where((m) => m != 'all').toList()
-      ..sort((a, b) => b.compareTo(a));
+    final sorted = months.where((m) => m != 'all').toList()..sort((a, b) => b.compareTo(a));
     return ['all', ...sorted];
   }
 
@@ -318,7 +358,7 @@ class _PayrollPageState extends ConsumerState<PayrollPage> {
         );
         return;
       }
-      throw Exception('Unsupported payment proof format.');
+      throw Exception('Unsupported proof format.');
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -335,8 +375,16 @@ class _PaymentProofPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     if (proof == null || proof!.isEmpty) {
-      return const Text('Payment Proof: Not available');
+      return Text(
+        'Payment Proof: Not available',
+        style: theme.textTheme.bodyMedium?.copyWith(
+          color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+        ),
+      );
     }
 
     if (proof!.startsWith('data:image')) {
@@ -347,10 +395,10 @@ class _PaymentProofPreview extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Payment Proof:'),
-              const SizedBox(height: 8),
+              Text('Payment Proof:', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              AppSpacing.gapH8,
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: AppRadius.borderMD,
                 child: Image.memory(
                   bytes,
                   height: 160,
@@ -369,16 +417,15 @@ class _PaymentProofPreview extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Payment Proof:'),
-          const SizedBox(height: 8),
+          Text('Payment Proof:', style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+          AppSpacing.gapH8,
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: AppRadius.borderMD,
             child: Image.network(
               proof!,
               height: 160,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  const Text('Unable to load proof image'),
+              errorBuilder: (context, error, stackTrace) => const Text('Unable to load proof image'),
             ),
           ),
         ],

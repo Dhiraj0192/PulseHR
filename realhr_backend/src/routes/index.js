@@ -6,7 +6,7 @@ const payrollRoutes = require('./payroll.routes');
 const performanceRoutes = require('./performance.routes');
 const employeeRoutes = require('./employee.routes');
 const announcementRoutes = require('./announcement.routes');
-const adminRoutes = require('./admin.routes');
+const adminRoutes = require('./admin');
 
 const router = express.Router();
 

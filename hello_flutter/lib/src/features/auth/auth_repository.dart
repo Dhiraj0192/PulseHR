@@ -119,7 +119,7 @@ class DioAuthRepository implements AuthRepository {
     final expiresIn = container['expiresIn'] as int? ?? 900;
     return AuthSession(
       userId: (user['id'] ?? user['_id'] ?? 'unknown').toString(),
-      fullName: (user['fullName'] ?? user['name'] ?? 'PulseHR User').toString(),
+      fullName: (user['fullName'] ?? user['name'] ?? 'Smart Office User').toString(),
       email: (user['email'] ?? '').toString(),
       role: _parseRole((user['role'] ?? '').toString()),
       companyId: (user['companyId'] ?? user['company_id'] ?? 'default')

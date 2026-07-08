@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:pulsehr/src/core/design/app_colors.dart';
+import 'package:pulsehr/src/core/design/app_radius.dart';
+import 'package:pulsehr/src/core/design/app_spacing.dart';
+import 'package:pulsehr/src/core/widgets/app_button.dart';
 
 class OnboardingPage extends StatefulWidget {
   final VoidCallback onDone;
@@ -48,23 +52,34 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final isLast = _page == _slides.length - 1;
+
     return Scaffold(
+      backgroundColor: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Welcome',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   TextButton(
                     onPressed: widget.onDone,
-                    child: const Text('Skip'),
+                    child: Text(
+                      'Skip',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -77,9 +92,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 itemBuilder: (_, index) {
                   final slide = _slides[index];
                   return Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl, vertical: AppSpacing.sm),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: AppRadius.borderXL,
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
@@ -89,9 +104,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                             loadingBuilder: (context, child, progress) {
                               if (progress == null) return child;
                               return Container(
-                                color: slide.overlayColors.first.withValues(
-                                  alpha: 0.92,
-                                ),
+                                color: slide.overlayColors.first,
                                 alignment: Alignment.center,
                                 child: const CircularProgressIndicator(
                                   color: Colors.white,
@@ -107,78 +120,66 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  slide.overlayColors.first.withValues(
-                                    alpha: 0.55,
-                                  ),
-                                  slide.overlayColors.last.withValues(
-                                    alpha: 0.4,
-                                  ),
-                                  slide.overlayColors.first.withValues(
-                                    alpha: 0.94,
-                                  ),
+                                  slide.overlayColors.first.withValues(alpha: 0.55),
+                                  slide.overlayColors.last.withValues(alpha: 0.4),
+                                  slide.overlayColors.first.withValues(alpha: 0.94),
                                 ],
                               ),
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.all(24),
+                            padding: const EdgeInsets.all(AppSpacing.xxl),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  width: 72,
-                                  height: 72,
+                                  width: 64,
+                                  height: 64,
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.18),
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: AppRadius.borderLG,
                                     border: Border.all(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.18,
-                                      ),
+                                      color: Colors.white.withValues(alpha: 0.18),
                                     ),
                                   ),
                                   child: Icon(
                                     slide.icon,
                                     color: Colors.white,
-                                    size: 40,
+                                    size: 32,
                                   ),
                                 ),
                                 const Spacer(),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
+                                    horizontal: AppSpacing.md,
+                                    vertical: AppSpacing.xs,
                                   ),
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.16),
-                                    borderRadius: BorderRadius.circular(999),
+                                    borderRadius: AppRadius.borderFull,
                                   ),
                                   child: const Text(
-                                    'PulseHR',
+                                    'Smart Office',
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.6,
+                                      letterSpacing: 0.5,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: 14),
+                                AppSpacing.gapH16,
                                 Text(
                                   slide.title,
-                                  style: const TextStyle(
+                                  style: theme.textTheme.headlineMedium?.copyWith(
                                     color: Colors.white,
-                                    fontSize: 30,
                                     fontWeight: FontWeight.w800,
-                                    height: 1.08,
                                   ),
                                 ),
-                                const SizedBox(height: 10),
+                                AppSpacing.gapH12,
                                 Text(
                                   slide.body,
-                                  style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.95),
-                                    fontSize: 16,
-                                    height: 1.35,
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.9),
                                   ),
                                 ),
                               ],
@@ -191,6 +192,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 },
               ),
             ),
+            AppSpacing.gapH16,
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
@@ -198,37 +200,33 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 (index) => AnimatedContainer(
                   duration: const Duration(milliseconds: 180),
                   margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: _page == index ? 20 : 8,
+                  width: _page == index ? 24 : 8,
                   height: 8,
                   decoration: BoxDecoration(
                     color: _page == index
-                        ? const Color(0xFF0F6B8A)
-                        : const Color(0xFFB7C6D0),
-                    borderRadius: BorderRadius.circular(12),
+                        ? (isDark ? AppColors.primaryDark : AppColors.primaryLight)
+                        : (isDark ? AppColors.borderDark : AppColors.borderLight),
+                    borderRadius: AppRadius.borderFull,
                   ),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () {
-                    if (isLast) {
-                      widget.onDone();
-                    } else {
-                      _controller.nextPage(
-                        duration: const Duration(milliseconds: 260),
-                        curve: Curves.easeOut,
-                      );
-                    }
-                  },
-                  icon: Icon(
-                    isLast ? Icons.check_rounded : Icons.arrow_forward,
-                  ),
-                  label: Text(isLast ? 'Get Started' : 'Continue'),
-                ),
+              padding: const EdgeInsets.all(AppSpacing.xl),
+              child: AppButton.primary(
+                label: isLast ? 'Get Started' : 'Continue',
+                onPressed: () {
+                  if (isLast) {
+                    widget.onDone();
+                  } else {
+                    _controller.nextPage(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOut,
+                    );
+                  }
+                },
+                icon: isLast ? Icons.check_rounded : Icons.arrow_forward_rounded,
+                fullWidth: true,
               ),
             ),
           ],

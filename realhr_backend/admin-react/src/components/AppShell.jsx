@@ -16,7 +16,7 @@ export default function AppShell({
         <aside className="bg-brand-900 pt-10 pl-5 pr-5 pb-4 text-slate-100 lg:sticky lg:top-0 lg:h-screen lg:overflow-hidden">
           <div className="flex h-full flex-col">
             <div>
-              <h1 className="text-3xl font-semibold tracking-wider">PulseHR</h1>
+              <h1 className="text-3xl font-semibold tracking-wider">SmartOffice</h1>
               <p className="mt-2 text-sm text-slate-300">
                 {user?.fullName || user?.name} ({user?.role})
               </p>

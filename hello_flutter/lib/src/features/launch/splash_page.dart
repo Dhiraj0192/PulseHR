@@ -1,17 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:pulsehr/src/core/design/app_colors.dart';
+import 'package:pulsehr/src/core/design/app_radius.dart';
+import 'package:pulsehr/src/core/design/app_spacing.dart';
 
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF0C4B66), Color(0xFF0F6B8A), Color(0xFF18A0B8)],
+            colors: isDark
+                ? [const Color(0xFF0F172A), const Color(0xFF1E293B)]
+                : [const Color(0xFF0F6B8A), const Color(0xFF1E293B)],
           ),
         ),
         child: Center(
@@ -23,39 +31,45 @@ class SplashPage extends StatelessWidget {
                 height: 96,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: AppRadius.borderXL,
                 ),
-                clipBehavior: Clip.antiAlias,
+                alignment: Alignment.center,
                 child: Image.asset(
                   'assets/branding/pulsehr_logo.png',
                   fit: BoxFit.cover,
+                  width: 96,
+                  height: 96,
+                  errorBuilder: (context, error, stackTrace) => const Icon(
+                    Icons.bolt,
+                    color: Colors.white,
+                    size: 48,
+                  ),
                 ),
               ),
-              const SizedBox(height: 20),
-              const Text(
-                'PulseHR',
-                style: TextStyle(
+              AppSpacing.gapH24,
+              Text(
+                'Smart Office',
+                style: theme.textTheme.displayMedium?.copyWith(
                   color: Colors.white,
-                  fontSize: 34,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -1.0,
                 ),
               ),
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               Text(
                 'People operations made simple',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.9),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.8),
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 28),
+              AppSpacing.gapH48,
               const SizedBox(
-                width: 26,
-                height: 26,
+                width: 24,
+                height: 24,
                 child: CircularProgressIndicator(
-                  strokeWidth: 2.4,
-                  color: Colors.white,
+                  strokeWidth: 2.5,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               ),
             ],

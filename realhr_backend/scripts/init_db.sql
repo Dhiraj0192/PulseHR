@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS realhr CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE realhr;
+CREATE DATABASE IF NOT EXISTS smartoffice CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE smartoffice;
 
 CREATE TABLE IF NOT EXISTS companies (
   id CHAR(36) PRIMARY KEY,
@@ -123,34 +123,21 @@ CREATE TABLE IF NOT EXISTS announcements (
 );
 
 ALTER TABLE companies
-  ADD COLUMN IF NOT EXISTS code VARCHAR(30) NULL UNIQUE,
-  ADD COLUMN IF NOT EXISTS industry VARCHAR(80) NULL,
-  ADD COLUMN IF NOT EXISTS contact_email VARCHAR(150) NULL,
-  ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(30) NULL,
-  ADD COLUMN IF NOT EXISTS address VARCHAR(255) NULL,
-  ADD COLUMN IF NOT EXISTS required_documents_json LONGTEXT NULL,
-  ADD COLUMN IF NOT EXISTS office_latitude DECIMAL(10, 7) NULL,
-  ADD COLUMN IF NOT EXISTS office_longitude DECIMAL(10, 7) NULL,
-  ADD COLUMN IF NOT EXISTS office_radius_meters INT NULL DEFAULT 200;
+  ADD COLUMN code VARCHAR(30) NULL UNIQUE,
+  ADD COLUMN industry VARCHAR(80) NULL,
+  ADD COLUMN contact_email VARCHAR(150) NULL,
+  ADD COLUMN contact_phone VARCHAR(30) NULL,
+  ADD COLUMN address VARCHAR(255) NULL,
+  ADD COLUMN required_documents_json LONGTEXT NULL;
 
 ALTER TABLE users
-  ADD COLUMN IF NOT EXISTS department_id CHAR(36) NULL,
-  ADD COLUMN IF NOT EXISTS manager_user_id CHAR(36) NULL,
-  ADD COLUMN IF NOT EXISTS avatar_image LONGTEXT NULL,
-  ADD COLUMN IF NOT EXISTS shift_name VARCHAR(80) NULL,
-  ADD COLUMN IF NOT EXISTS shift_start_time TIME NULL,
-  ADD COLUMN IF NOT EXISTS shift_end_time TIME NULL;
+  ADD COLUMN department_id CHAR(36) NULL,
+  ADD COLUMN manager_user_id CHAR(36) NULL,
+  ADD COLUMN avatar_image LONGTEXT NULL,
+  ADD COLUMN shift_name VARCHAR(80) NULL,
+  ADD COLUMN shift_start_time TIME NULL,
+  ADD COLUMN shift_end_time TIME NULL;
 
-ALTER TABLE announcements
-  ADD COLUMN IF NOT EXISTS created_by_user_id CHAR(36) NULL;
-
-ALTER TABLE attendance
-  ADD COLUMN IF NOT EXISTS late_arrival_minutes INT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS overtime_minutes INT NULL DEFAULT 0;
-
-ALTER TABLE payroll_history
-  ADD COLUMN IF NOT EXISTS payment_type VARCHAR(50) NULL,
-  ADD COLUMN IF NOT EXISTS payment_proof LONGTEXT NULL;
 
 CREATE TABLE IF NOT EXISTS departments (
   id CHAR(36) PRIMARY KEY,
@@ -265,11 +252,3 @@ CREATE TABLE IF NOT EXISTS task_activity_logs (
   CONSTRAINT fk_task_activity_task FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
 );
 
-ALTER TABLE tasks
-  ADD COLUMN IF NOT EXISTS task_attachment_name VARCHAR(255) NULL,
-  ADD COLUMN IF NOT EXISTS task_attachment_data LONGTEXT NULL,
-  ADD COLUMN IF NOT EXISTS task_attachment_mime_type VARCHAR(120) NULL,
-  ADD COLUMN IF NOT EXISTS requires_submission_attachment TINYINT(1) NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS submission_attachment_name VARCHAR(255) NULL,
-  ADD COLUMN IF NOT EXISTS submission_attachment_data LONGTEXT NULL,
-  ADD COLUMN IF NOT EXISTS submission_attachment_mime_type VARCHAR(120) NULL;

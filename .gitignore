@@ -1,0 +1,124 @@
+# ============================================================
+# SmartOffice — Root .gitignore
+# Covers: Node.js backend, React admin panel, Flutter app
+# ============================================================
+
+# ─── Environment & Secrets ──────────────────────────────────
+.env
+.env.local
+.env.development
+.env.staging
+.env.production
+.env.*.local
+!.env.example
+
+# ─── Node.js / npm ──────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.npm
+.yarn/
+package-lock.json
+yarn.lock
+
+# ─── React / Vite Build Output ──────────────────────────────
+dist/
+build/
+.vite/
+*.local
+
+# ─── Flutter ────────────────────────────────────────────────
+hello_flutter/.dart_tool/
+hello_flutter/.flutter-plugins
+hello_flutter/.flutter-plugins-dependencies
+hello_flutter/.packages
+hello_flutter/build/
+hello_flutter/.fvm/
+hello_flutter/pubspec.lock
+**/flutter_*.cmake
+
+# Flutter generated files
+hello_flutter/ios/Pods/
+hello_flutter/ios/.symlinks/
+hello_flutter/android/.gradle/
+hello_flutter/android/local.properties
+hello_flutter/android/captures/
+hello_flutter/android/GeneratedPluginRegistrant.java
+hello_flutter/android/key.properties
+hello_flutter/**/*.keystore
+hello_flutter/**/*.jks
+
+# ─── macOS ──────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# ─── Windows ────────────────────────────────────────────────
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msm
+*.msp
+*.lnk
+
+# ─── Linux ──────────────────────────────────────────────────
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ─── IDE & Editors ──────────────────────────────────────────
+.vscode/
+.idea/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+*.swo
+.history/
+.fleet/
+
+# ─── Logs ───────────────────────────────────────────────────
+logs/
+*.log
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# ─── Coverage & Tests ───────────────────────────────────────
+coverage/
+.nyc_output/
+.jest-cache/
+
+# ─── Graphify ───────────────────────────────────────────────
+graphify-out/
+
+# ─── Misc ───────────────────────────────────────────────────
+*.zip
+*.tar.gz
+*.rar
+*.7z
+hello_flutter/cmdline-tools.zip
+tmp/
+temp/
+.tmp/
+.cache/

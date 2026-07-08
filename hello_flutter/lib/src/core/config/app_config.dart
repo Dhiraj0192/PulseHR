@@ -7,7 +7,7 @@ class AppConfig {
     return const AppConfig(
       apiBaseUrl: String.fromEnvironment(
         'REALHR_API_BASE_URL',
-        defaultValue: 'http://localhost:3000',
+        defaultValue: 'http://localhost:3001',
       ),
     );
   }

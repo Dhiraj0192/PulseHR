@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:typed_data';
-
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:pulsehr/src/core/models.dart';
 import 'package:pulsehr/src/core/providers.dart';
+import 'package:pulsehr/src/core/design/app_colors.dart';
+import 'package:pulsehr/src/core/design/app_radius.dart';
+import 'package:pulsehr/src/core/design/app_spacing.dart';
+import 'package:pulsehr/src/core/widgets/app_button.dart';
+import 'package:pulsehr/src/core/widgets/app_card.dart';
+import 'package:pulsehr/src/core/widgets/app_badge.dart';
+import 'package:pulsehr/src/core/widgets/app_text_field.dart';
 
 class TasksPage extends ConsumerStatefulWidget {
   const TasksPage({super.key});
@@ -68,6 +74,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setSheetState) {
+            final theme = Theme.of(context);
+            final isDark = theme.brightness == Brightness.dark;
+
             Future<void> pickSubmissionFile() async {
               final result = await FilePicker.platform.pickFiles(withData: true);
               final file = result?.files.single;
@@ -84,10 +93,10 @@ class _TasksPageState extends ConsumerState<TasksPage> {
             return SafeArea(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
-                  16,
-                  8,
-                  16,
-                  16 + MediaQuery.of(context).viewInsets.bottom,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.md + MediaQuery.of(context).viewInsets.bottom,
                 ),
                 child: SingleChildScrollView(
                   child: Column(
@@ -96,82 +105,74 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                     children: [
                       Text(
                         'Submit Task for Review',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                      const SizedBox(height: 8),
+                      AppSpacing.gapH8,
                       Text(
                         task.requiresSubmissionAttachment
                             ? 'Add a handover note and attach the required supporting file before submission.'
                             : 'Add a short handover note and optionally attach supporting work for the reviewer.',
                       ),
-                      const SizedBox(height: 12),
-                      TextField(
+                      AppSpacing.gapH16,
+                      AppTextField(
                         controller: noteController,
-                        minLines: 4,
-                        maxLines: 6,
-                        decoration: const InputDecoration(
-                          labelText: 'Submission Note',
-                          hintText: 'Summarize outcome, blockers, links, or proof of work',
-                        ),
+                        label: 'Submission Note',
+                        hintText: 'Summarize outcome, blockers, links, or proof of work',
+                        maxLines: 4,
                       ),
-                      const SizedBox(height: 12),
+                      AppSpacing.gapH16,
                       Container(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF7FBFD),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xFFD8EAF2)),
+                          color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+                          borderRadius: AppRadius.borderLG,
+                          border: Border.all(color: isDark ? AppColors.borderDark : AppColors.borderLight),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.attach_file_rounded, color: Color(0xFF0A566F)),
-                                const SizedBox(width: 8),
+                                Icon(Icons.attach_file_rounded, color: isDark ? AppColors.primaryDark : AppColors.primaryLight),
+                                AppSpacing.gapW8,
                                 Expanded(
                                   child: Text(
                                     task.requiresSubmissionAttachment
                                         ? 'Supporting File Required'
                                         : 'Supporting File',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF0F172A),
-                                    ),
+                                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 10),
+                            AppSpacing.gapH8,
                             Text(
                               pickedFileName.isEmpty
                                   ? (task.requiresSubmissionAttachment
                                       ? 'Attach a related document, proof, or work output to submit this task.'
                                       : 'Optional: attach any related document, screenshot, or deliverable.')
                                   : pickedFileName,
-                              style: TextStyle(
+                              style: theme.textTheme.bodyMedium?.copyWith(
                                 color: pickedFileName.isEmpty
-                                    ? const Color(0xFF617586)
-                                    : const Color(0xFF0F172A),
+                                    ? (isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight)
+                                    : (isDark ? AppColors.onSurfaceDark : AppColors.onSurfaceLight),
                                 fontWeight: pickedFileName.isEmpty ? FontWeight.w500 : FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            AppSpacing.gapH12,
                             Row(
                               children: [
                                 Expanded(
-                                  child: OutlinedButton.icon(
+                                  child: AppButton.outlined(
+                                    label: pickedFileName.isEmpty ? 'Attach File' : 'Replace File',
+                                    icon: Icons.upload_file_rounded,
                                     onPressed: pickSubmissionFile,
-                                    icon: const Icon(Icons.upload_file_rounded),
-                                    label: Text(
-                                      pickedFileName.isEmpty ? 'Attach File' : 'Replace File',
-                                    ),
                                   ),
                                 ),
                                 if (pickedFileName.isNotEmpty) ...[
-                                  const SizedBox(width: 10),
+                                  AppSpacing.gapW10,
                                   IconButton.outlined(
                                     onPressed: () {
                                       setSheetState(() {
@@ -188,8 +189,10 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      FilledButton.icon(
+                      AppSpacing.gapH24,
+                      AppButton.primary(
+                        label: 'Submit for Review',
+                        icon: Icons.send_rounded,
                         onPressed: () {
                           if (task.requiresSubmissionAttachment &&
                               pickedFileName.isEmpty &&
@@ -203,8 +206,6 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                           }
                           Navigator.of(context).pop(true);
                         },
-                        icon: const Icon(Icons.send_rounded),
-                        label: const Text('Submit for Review'),
                       ),
                     ],
                   ),
@@ -279,32 +280,24 @@ class _TasksPageState extends ConsumerState<TasksPage> {
 
   String _mimeTypeFromExtension(String extension) {
     switch (extension.toLowerCase()) {
-      case 'pdf':
-        return 'application/pdf';
+      case 'pdf': return 'application/pdf';
       case 'jpg':
-      case 'jpeg':
-        return 'image/jpeg';
-      case 'png':
-        return 'image/png';
-      case 'doc':
-        return 'application/msword';
-      case 'docx':
-        return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-      case 'xls':
-        return 'application/vnd.ms-excel';
-      case 'xlsx':
-        return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-      case 'txt':
-        return 'text/plain';
-      case 'zip':
-        return 'application/zip';
-      default:
-        return 'application/octet-stream';
+      case 'jpeg': return 'image/jpeg';
+      case 'png': return 'image/png';
+      case 'doc': return 'application/msword';
+      case 'docx': return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      case 'xls': return 'application/vnd.ms-excel';
+      case 'xlsx': return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      case 'txt': return 'text/plain';
+      case 'zip': return 'application/zip';
+      default: return 'application/octet-stream';
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final tasksAsync = ref.watch(assignedTasksProvider);
 
     return tasksAsync.when(
@@ -313,34 +306,34 @@ class _TasksPageState extends ConsumerState<TasksPage> {
         return RefreshIndicator(
           onRefresh: () async => _refresh(_expandedTaskId),
           child: ListView(
-            padding: const EdgeInsets.only(top: 8, bottom: 24),
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
             children: [
-              Card(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [
-                        const Color(0xFF0A4A62).withValues(alpha: 0.96),
-                        const Color(0xFF2AA7C1).withValues(alpha: 0.96),
-                      ],
+                      colors: isDark
+                          ? [AppColors.surfaceVariantDark, const Color(0xFF334155)]
+                          : [const Color(0xFF0F6B8A), const Color(0xFF1E293B)],
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: AppRadius.borderLG,
                   ),
-                  padding: const EdgeInsets.all(18),
-                  child: const Row(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Row(
                     children: [
                       CircleAvatar(
-                        radius: 24,
-                        backgroundColor: Colors.white24,
-                        child: Icon(Icons.assignment_turned_in_rounded, color: Colors.white),
+                        radius: 20,
+                        backgroundColor: Colors.white.withValues(alpha: 0.16),
+                        child: const Icon(Icons.assignment_turned_in_rounded, color: Colors.white),
                       ),
-                      SizedBox(width: 12),
+                      AppSpacing.gapW12,
                       Expanded(
                         child: Text(
                           'Own your deliverables, move work forward, and submit completed tasks with confidence.',
-                          style: TextStyle(
+                          style: theme.textTheme.titleMedium?.copyWith(
                             color: Colors.white,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -348,28 +341,26 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                   ),
                 ),
               ),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+                child: AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Task Snapshot',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
+                        style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                       ),
-                      const SizedBox(height: 10),
+                      AppSpacing.gapH12,
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
                         children: [
-                          _snapshotChip('Open', grouped.open.length, const Color(0xFFE0F2FE), const Color(0xFF0C4A6E)),
-                          _snapshotChip('Due Soon', grouped.dueSoon.length, const Color(0xFFFEF3C7), const Color(0xFF92400E)),
-                          _snapshotChip('Overdue', grouped.overdue.length, const Color(0xFFFEE2E2), const Color(0xFF991B1B)),
-                          _snapshotChip('Submitted', grouped.submitted.length, const Color(0xFFEDE9FE), const Color(0xFF5B21B6)),
-                          _snapshotChip('Completed', grouped.completed.length, const Color(0xFFDCFCE7), const Color(0xFF166534)),
+                          _snapshotBadge('Open', grouped.open.length, Colors.blue),
+                          _snapshotBadge('Due Soon', grouped.dueSoon.length, Colors.orange),
+                          _snapshotBadge('Overdue', grouped.overdue.length, Colors.red),
+                          _snapshotBadge('Submitted', grouped.submitted.length, Colors.purple),
+                          _snapshotBadge('Completed', grouped.completed.length, Colors.green),
                         ],
                       ),
                     ],
@@ -377,10 +368,9 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                 ),
               ),
               if (tasks.isEmpty)
-                const Card(
+                const AppCard(
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: Color(0xFFEAF3F8),
                       child: Icon(Icons.task_alt_rounded),
                     ),
                     title: Text('No tasks assigned yet'),
@@ -399,17 +389,17 @@ class _TasksPageState extends ConsumerState<TasksPage> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stackTrace) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.xxl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 32),
-              const SizedBox(height: 12),
+              const Icon(Icons.error_outline_rounded, size: 32, color: AppColors.error),
+              AppSpacing.gapH12,
               Text('Unable to load tasks: $error'),
-              const SizedBox(height: 12),
-              FilledButton(
+              AppSpacing.gapH24,
+              AppButton.primary(
+                label: 'Retry',
                 onPressed: () => ref.invalidate(assignedTasksProvider),
-                child: const Text('Retry'),
               ),
             ],
           ),
@@ -421,16 +411,16 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   Widget _buildSection(String title, List<AssignedTask> tasks) {
     if (tasks.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
             child: Text(
               title,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w900,
                   ),
             ),
           ),
@@ -441,18 +431,21 @@ class _TasksPageState extends ConsumerState<TasksPage> {
   }
 
   Widget _buildTaskCard(AssignedTask task) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final expanded = _expandedTaskId == task.id;
     final detailAsync = expanded ? ref.watch(taskDetailProvider(task.id)) : null;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () {
-          setState(() {
-            _expandedTaskId = expanded ? null : task.id;
-          });
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(14),
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+      child: AppCard(
+        child: InkWell(
+          borderRadius: AppRadius.borderLG,
+          onTap: () {
+            setState(() {
+              _expandedTaskId = expanded ? null : task.id;
+            });
+          },
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -460,106 +453,98 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
-                      color: _priorityColor(task.priority).withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(14),
+                      color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+                      borderRadius: AppRadius.borderMD,
                     ),
+                    alignment: Alignment.center,
                     child: Icon(
                       Icons.assignment_outlined,
                       color: _priorityColor(task.priority),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  AppSpacing.gapW12,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           task.title,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                        const SizedBox(height: 4),
+                        AppSpacing.gapH6,
                         Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
                           children: [
-                            _statusPill(task.status),
-                            _smallMetaPill(task.priority, _priorityColor(task.priority)),
-                            _smallMetaPill(task.departmentName, const Color(0xFF0A566F)),
+                            _statusBadge(task.status),
+                            _priorityBadge(task.priority),
+                            AppBadge.neutral(label: task.departmentName),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        AppSpacing.gapH8,
                         Text(
-                          task.description.isEmpty
-                              ? 'No task description was provided.'
-                              : task.description,
+                          task.description.isEmpty ? 'No description.' : task.description,
                           maxLines: expanded ? null : 2,
                           overflow: expanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                          style: const TextStyle(color: Color(0xFF445865)),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  AppSpacing.gapW10,
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
                         _relativeDue(task.dueAt),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w800,
                           color: _deadlineColor(task.dueAt, task.status),
                         ),
                       ),
                       Icon(
-                        expanded
-                            ? Icons.keyboard_arrow_up_rounded
-                            : Icons.keyboard_arrow_down_rounded,
-                        color: const Color(0xFF52626E),
+                        expanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+                        size: 20,
+                        color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
                       ),
                     ],
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              AppSpacing.gapH12,
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       'Reviewer: ${task.reviewerName ?? task.creatorName}',
-                      style: const TextStyle(
-                        color: Color(0xFF617586),
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ),
                   Text(
                     '${task.checklistCompleted}/${task.checklistTotal} checklist',
-                    style: const TextStyle(
-                      color: Color(0xFF617586),
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              AppSpacing.gapH8,
               ClipRRect(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: AppRadius.borderFull,
                 child: LinearProgressIndicator(
                   value: (task.progressPercent.clamp(0, 100)) / 100,
-                  minHeight: 8,
-                  backgroundColor: const Color(0xFFE5EFF4),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    _statusAccent(task.status),
-                  ),
+                  minHeight: 6,
+                  backgroundColor: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+                  valueColor: AlwaysStoppedAnimation<Color>(_statusAccent(task.status)),
                 ),
               ),
               if (expanded) ...[
-                const SizedBox(height: 14),
+                AppSpacing.gapH16,
                 detailAsync!.when(
                   data: (detail) {
                     if (detail == null) {
@@ -568,12 +553,8 @@ class _TasksPageState extends ConsumerState<TasksPage> {
                     return _TaskDetailPanel(
                       task: detail,
                       loadingAction: _submittingAction,
-                      onStartTask: detail.status == 'To Do'
-                          ? () => _startTask(detail.id)
-                          : null,
-                      onSubmitTask: ['To Do', 'In Progress'].contains(detail.status)
-                          ? () => _submitTask(detail)
-                          : null,
+                      onStartTask: detail.status == 'To Do' ? () => _startTask(detail.id) : null,
+                      onSubmitTask: ['To Do', 'In Progress'].contains(detail.status) ? () => _submitTask(detail) : null,
                       onToggleChecklist: ['Submitted', 'Completed', 'Cancelled'].contains(detail.status)
                           ? null
                           : (item) => _toggleChecklist(taskId: detail.id, item: item),
@@ -597,102 +578,64 @@ class _TasksPageState extends ConsumerState<TasksPage> {
     );
   }
 
-  Widget _snapshotChip(String label, int count, Color background, Color textColor) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        '$label $count',
-        style: TextStyle(
-          color: textColor,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+  Widget _snapshotBadge(String label, int count, Color baseColor) {
+    return AppBadge(
+      label: '$label: $count',
+      backgroundColor: baseColor.withValues(alpha: 0.12),
+      textColor: baseColor,
     );
   }
 
-  Widget _statusPill(String status) {
-    final accent = _statusAccent(status);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(
-          color: accent,
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-        ),
-      ),
-    );
+  Widget _statusBadge(String status) {
+    switch (status) {
+      case 'In Progress': return const AppBadge.info(label: 'In Progress');
+      case 'Submitted': return const AppBadge.warning(label: 'Submitted');
+      case 'Completed': return const AppBadge.success(label: 'Completed');
+      case 'Cancelled': return const AppBadge.danger(label: 'Cancelled');
+      default: return const AppBadge.neutral(label: 'To Do');
+    }
   }
 
-  Widget _smallMetaPill(String label, Color accent) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: accent,
-          fontWeight: FontWeight.w600,
-          fontSize: 12,
-        ),
-      ),
-    );
+  Widget _priorityBadge(String priority) {
+    switch (priority.trim().toLowerCase()) {
+      case 'critical': return const AppBadge.danger(label: 'Critical');
+      case 'high': return const AppBadge.warning(label: 'High');
+      case 'low': return const AppBadge.success(label: 'Low');
+      default: return const AppBadge.info(label: 'Medium');
+    }
   }
 
   Color _priorityColor(String priority) {
     switch (priority.trim().toLowerCase()) {
-      case 'critical':
-        return const Color(0xFFB91C1C);
-      case 'high':
-        return const Color(0xFFEA580C);
-      case 'low':
-        return const Color(0xFF15803D);
-      default:
-        return const Color(0xFF0A566F);
+      case 'critical': return AppColors.error;
+      case 'high': return Colors.orange;
+      case 'low': return AppColors.success;
+      default: return AppColors.primaryLight;
     }
   }
 
   Color _statusAccent(String status) {
     switch (status) {
-      case 'In Progress':
-        return const Color(0xFF0369A1);
-      case 'Submitted':
-        return const Color(0xFFB45309);
-      case 'Completed':
-        return const Color(0xFF15803D);
-      case 'Cancelled':
-        return const Color(0xFFB91C1C);
-      default:
-        return const Color(0xFF475569);
+      case 'In Progress': return Colors.blue;
+      case 'Submitted': return Colors.amber;
+      case 'Completed': return AppColors.success;
+      case 'Cancelled': return AppColors.error;
+      default: return Colors.grey;
     }
   }
 
   Color _deadlineColor(DateTime? dueAt, String status) {
-    if (dueAt == null) return const Color(0xFF617586);
-    if (_isOverdue(dueAt, status)) return const Color(0xFFB91C1C);
+    if (dueAt == null) return Colors.grey;
+    if (_isOverdue(dueAt, status)) return AppColors.error;
     if (dueAt.isBefore(DateTime.now().add(const Duration(days: 2)))) {
-      return const Color(0xFFB45309);
+      return Colors.orange;
     }
-    return const Color(0xFF15803D);
+    return AppColors.success;
   }
 
   bool _isOverdue(DateTime? dueAt, String status) {
     if (dueAt == null) return false;
-    return dueAt.isBefore(DateTime.now()) &&
-        status != 'Completed' &&
-        status != 'Cancelled';
+    return dueAt.isBefore(DateTime.now()) && status != 'Completed' && status != 'Cancelled';
   }
 
   String _relativeDue(DateTime? dueAt) {
@@ -729,26 +672,29 @@ class _TaskDetailPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
           children: [
-            _detailChip(Icons.person_outline_rounded, 'Created by ${task.creatorName}'),
-            _detailChip(Icons.rate_review_outlined, 'Reviewer ${task.reviewerName ?? task.creatorName}'),
+            _detailBadge(Icons.person_outline_rounded, 'Created: ${task.creatorName}'),
+            _detailBadge(Icons.rate_review_outlined, 'Reviewer: ${task.reviewerName ?? task.creatorName}'),
             if (task.dueAt != null)
-              _detailChip(Icons.schedule_rounded, _formatDateTime(task.dueAt!)),
+              _detailBadge(Icons.schedule_rounded, _formatDateTime(task.dueAt!)),
           ],
         ),
-        const SizedBox(height: 12),
+        AppSpacing.gapH12,
         if (task.taskAttachment.hasFile)
           _attachmentCard(
             context,
             title: 'Task Attachment',
             subtitle: task.taskAttachment.name ?? '',
-            accent: const Color(0xFF0A566F),
+            accent: isDark ? AppColors.primaryDark : AppColors.primaryLight,
             icon: Icons.attach_file_rounded,
             actionLabel: 'Open File',
             onAction: () => onShareAttachment(
@@ -757,24 +703,24 @@ class _TaskDetailPanel extends StatelessWidget {
             ),
           ),
         if (task.requiresSubmissionAttachment) ...[
-          if (task.taskAttachment.hasFile) const SizedBox(height: 10),
+          AppSpacing.gapH8,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: const Color(0xFFFEF3C7),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFFCD34D)),
+              color: Colors.orange.withValues(alpha: 0.12),
+              borderRadius: AppRadius.borderLG,
+              border: Border.all(color: Colors.orange),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.rule_folder_outlined, color: Color(0xFF92400E)),
-                SizedBox(width: 10),
+                const Icon(Icons.rule_folder_outlined, color: Colors.orange),
+                AppSpacing.gapW8,
                 Expanded(
                   child: Text(
                     'A supporting file is required when submitting this task.',
-                    style: TextStyle(
-                      color: Color(0xFF92400E),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: Colors.orange,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -783,77 +729,79 @@ class _TaskDetailPanel extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 12),
+        AppSpacing.gapH16,
         Text(
           'Checklist',
-          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
-        const SizedBox(height: 8),
+        AppSpacing.gapH8,
         if (task.checklist.isEmpty)
-          const Text(
-            'No checklist items were added to this task.',
-            style: TextStyle(color: Color(0xFF617586)),
+          Text(
+            'No checklist items added.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+            ),
           )
         else
           ...task.checklist.map(
-            (item) => Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FBFE),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFD8EAF2)),
-              ),
-              child: CheckboxListTile(
-                value: item.isCompleted,
-                onChanged: onToggleChecklist == null
-                    ? null
-                    : (_) => onToggleChecklist!(item),
-                title: Text(
-                  item.title,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+            (item) => Material(
+              type: MaterialType.transparency,
+              child: Container(
+                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+                  borderRadius: AppRadius.borderLG,
+                  border: Border.all(color: isDark ? AppColors.borderDark : AppColors.borderLight),
                 ),
-                subtitle: Text(
-                  item.isCompleted ? 'Completed' : 'Pending',
+                child: CheckboxListTile(
+                  value: item.isCompleted,
+                  onChanged: onToggleChecklist == null ? null : (_) => onToggleChecklist!(item),
+                  title: Text(
+                    item.title,
+                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    item.isCompleted ? 'Completed' : 'Pending',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  controlAffinity: ListTileControlAffinity.leading,
                 ),
-                controlAffinity: ListTileControlAffinity.leading,
               ),
             ),
           ),
         if (task.submissionNote != null && task.submissionNote!.trim().isNotEmpty) ...[
-          const SizedBox(height: 10),
+          AppSpacing.gapH8,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEB),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFFDE68A)),
+              color: Colors.amber.withValues(alpha: 0.12),
+              borderRadius: AppRadius.borderLG,
+              border: Border.all(color: Colors.amber),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Submission Note',
-                  style: TextStyle(
-                    color: Color(0xFF92400E),
-                    fontWeight: FontWeight.w700,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: Colors.amber,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(task.submissionNote!),
+                AppSpacing.gapH4,
+                Text(task.submissionNote!, style: theme.textTheme.bodyMedium),
               ],
             ),
           ),
         ],
         if (task.submissionAttachment.hasFile) ...[
-          const SizedBox(height: 10),
+          AppSpacing.gapH8,
           _attachmentCard(
             context,
             title: 'Submitted File',
             subtitle: task.submissionAttachment.name ?? '',
-            accent: const Color(0xFF166534),
+            accent: AppColors.success,
             icon: Icons.file_present_rounded,
             actionLabel: 'View File',
             onAction: () => onShareAttachment(
@@ -863,14 +811,14 @@ class _TaskDetailPanel extends StatelessWidget {
           ),
         ],
         if (task.qualityRating != null || (task.qualityFeedback?.trim().isNotEmpty ?? false)) ...[
-          const SizedBox(height: 10),
+          AppSpacing.gapH8,
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0FDF4),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFBBF7D0)),
+              color: AppColors.success.withValues(alpha: 0.12),
+              borderRadius: AppRadius.borderLG,
+              border: Border.all(color: AppColors.success),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -879,43 +827,38 @@ class _TaskDetailPanel extends StatelessWidget {
                   task.qualityRating != null
                       ? 'Quality Rating ${task.qualityRating!.toStringAsFixed(task.qualityRating! % 1 == 0 ? 0 : 1)}/5'
                       : 'Reviewer Feedback',
-                  style: const TextStyle(
-                    color: Color(0xFF166534),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: AppColors.success,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 if (task.qualityFeedback?.trim().isNotEmpty ?? false) ...[
-                  const SizedBox(height: 4),
-                  Text(task.qualityFeedback!),
+                  AppSpacing.gapH4,
+                  Text(task.qualityFeedback!, style: theme.textTheme.bodyMedium),
                 ],
               ],
             ),
           ),
         ],
-        const SizedBox(height: 14),
+        AppSpacing.gapH16,
         Row(
           children: [
             if (onStartTask != null)
               Expanded(
-                child: OutlinedButton.icon(
+                child: AppButton.outlined(
+                  label: 'Start Task',
+                  icon: Icons.play_arrow_rounded,
                   onPressed: loadingAction ? null : onStartTask,
-                  icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('Start Task'),
                 ),
               ),
-            if (onStartTask != null && onSubmitTask != null) const SizedBox(width: 10),
+            if (onStartTask != null && onSubmitTask != null) AppSpacing.gapW10,
             if (onSubmitTask != null)
               Expanded(
-                child: FilledButton.icon(
+                child: AppButton.primary(
+                  label: 'Submit for Review',
+                  icon: Icons.send_rounded,
+                  isLoading: loadingAction,
                   onPressed: loadingAction ? null : onSubmitTask,
-                  icon: loadingAction
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.send_rounded),
-                  label: const Text('Submit for Review'),
                 ),
               ),
           ],
@@ -924,29 +867,12 @@ class _TaskDetailPanel extends StatelessWidget {
     );
   }
 
-  Widget _detailChip(IconData icon, String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF4FAFD),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFFD8EAF2)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: const Color(0xFF0A566F)),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: const TextStyle(
-              color: Color(0xFF0A566F),
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
+  Widget _detailBadge(IconData icon, String text) {
+    return AppBadge(
+      label: text,
+      icon: icon,
+      backgroundColor: AppColors.primaryLight.withValues(alpha: 0.08),
+      textColor: AppColors.primaryLight,
     );
   }
 
@@ -959,48 +885,50 @@ class _TaskDetailPanel extends StatelessWidget {
     required String actionLabel,
     required VoidCallback onAction,
   }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.borderLG,
         border: Border.all(color: accent.withValues(alpha: 0.22)),
       ),
       child: Row(
         children: [
           CircleAvatar(
-            radius: 20,
+            radius: 18,
             backgroundColor: accent.withValues(alpha: 0.16),
-            child: Icon(icon, color: accent),
+            child: Icon(icon, color: accent, size: 18),
           ),
-          const SizedBox(width: 10),
+          AppSpacing.gapW12,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: TextStyle(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     color: accent,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 2),
+                AppSpacing.gapH2,
                 Text(
                   subtitle,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFF0F172A),
-                        fontWeight: FontWeight.w600,
-                      ),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
           ),
           TextButton.icon(
             onPressed: onAction,
-            icon: const Icon(Icons.open_in_new_rounded),
-            label: Text(actionLabel),
+            icon: const Icon(Icons.open_in_new_rounded, size: 14),
+            label: Text(actionLabel, style: const TextStyle(fontSize: 12)),
           ),
         ],
       ),
@@ -1085,4 +1013,3 @@ class _TaskSections {
     );
   }
 }
-

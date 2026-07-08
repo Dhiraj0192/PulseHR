@@ -1,8 +1,14 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pulsehr/src/core/providers.dart';
+import 'package:pulsehr/src/core/design/app_colors.dart';
+import 'package:pulsehr/src/core/design/app_radius.dart';
+import 'package:pulsehr/src/core/design/app_spacing.dart';
+import 'package:pulsehr/src/core/widgets/app_button.dart';
+import 'package:pulsehr/src/core/widgets/app_card.dart';
+import 'package:pulsehr/src/core/widgets/app_badge.dart';
+import 'package:pulsehr/src/core/widgets/app_text_field.dart';
 
 class EmployeeDirectoryPage extends ConsumerStatefulWidget {
   const EmployeeDirectoryPage({super.key, this.embedded = false, this.onBack});
@@ -11,8 +17,7 @@ class EmployeeDirectoryPage extends ConsumerStatefulWidget {
   final VoidCallback? onBack;
 
   @override
-  ConsumerState<EmployeeDirectoryPage> createState() =>
-      _EmployeeDirectoryPageState();
+  ConsumerState<EmployeeDirectoryPage> createState() => _EmployeeDirectoryPageState();
 }
 
 class _EmployeeDirectoryPageState extends ConsumerState<EmployeeDirectoryPage> {
@@ -20,7 +25,10 @@ class _EmployeeDirectoryPageState extends ConsumerState<EmployeeDirectoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final directoryAsync = ref.watch(selfDirectoryProvider);
+
     final content = directoryAsync.when(
       data: (items) {
         final filtered = items.where((staff) {
@@ -36,7 +44,7 @@ class _EmployeeDirectoryPageState extends ConsumerState<EmployeeDirectoryPage> {
           children: [
             if (widget.embedded)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
                 child: Row(
                   children: [
                     IconButton(
@@ -46,9 +54,7 @@ class _EmployeeDirectoryPageState extends ConsumerState<EmployeeDirectoryPage> {
                     ),
                     Text(
                       'Employee Directory',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const Spacer(),
                     IconButton(
@@ -60,13 +66,10 @@ class _EmployeeDirectoryPageState extends ConsumerState<EmployeeDirectoryPage> {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: TextField(
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search_rounded),
-                  hintText: 'Search by name, email, department, manager',
-                  border: OutlineInputBorder(),
-                ),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
+              child: AppTextField(
+                hintText: 'Search by name, email, department, manager',
+                prefixIcon: Icons.search_rounded,
                 onChanged: (value) {
                   setState(() => _query = value);
                 },
@@ -76,22 +79,13 @@ class _EmployeeDirectoryPageState extends ConsumerState<EmployeeDirectoryPage> {
               child: filtered.isEmpty
                   ? const Center(child: Text('No staff found.'))
                   : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.md),
                       itemCount: filtered.length,
                       itemBuilder: (context, index) {
                         final staff = filtered[index];
-                        return Card(
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                            side: BorderSide(
-                              color: const Color(
-                                0xFF0F6F90,
-                              ).withValues(alpha: 0.14),
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(14),
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: AppCard(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -100,67 +94,53 @@ class _EmployeeDirectoryPageState extends ConsumerState<EmployeeDirectoryPage> {
                                   children: [
                                     _AvatarPreview(
                                       imageData: staff.avatarImage,
-                                      radius: 26,
+                                      radius: 24,
                                     ),
-                                    const SizedBox(width: 12),
+                                    AppSpacing.gapW12,
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
                                             staff.name,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w800,
-                                                ),
+                                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                                           ),
-                                          const SizedBox(height: 2),
+                                          AppSpacing.gapH2,
                                           Text(
                                             staff.email,
-                                            style: const TextStyle(
-                                              color: Color(0xFF3B5C6F),
+                                            style: theme.textTheme.bodySmall?.copyWith(
+                                              color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
                                             ),
                                           ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            staff.department,
-                                            style: const TextStyle(
-                                              color: Color(0xFF0E6A89),
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
+                                          AppSpacing.gapH6,
+                                          AppBadge.info(label: staff.department),
                                         ],
                                       ),
                                     ),
                                   ],
                                 ),
-                                const SizedBox(height: 10),
-                                const Divider(
-                                  height: 1,
-                                  color: Color(0xFFE4EEF3),
-                                ),
-                                const SizedBox(height: 10),
+                                AppSpacing.gapH12,
+                                Divider(color: isDark ? AppColors.borderDark : AppColors.borderLight, height: 1),
+                                AppSpacing.gapH12,
                                 _detailRow(
+                                  context,
                                   icon: Icons.call_rounded,
                                   label: 'Phone',
                                   value: staff.phone,
                                 ),
-                                const SizedBox(height: 8),
+                                AppSpacing.gapH8,
                                 _detailRow(
+                                  context,
                                   icon: Icons.location_on_outlined,
                                   label: 'Location',
                                   value: staff.location,
                                 ),
-                                const SizedBox(height: 8),
+                                AppSpacing.gapH8,
                                 _detailRow(
+                                  context,
                                   icon: Icons.manage_accounts_rounded,
                                   label: 'Manager',
-                                  value:
-                                      staff.managerName ??
-                                      'No manager assigned',
+                                  value: staff.managerName ?? 'No manager assigned',
                                 ),
                               ],
                             ),
@@ -175,17 +155,17 @@ class _EmployeeDirectoryPageState extends ConsumerState<EmployeeDirectoryPage> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stackTrace) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpacing.xxl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline_rounded, size: 32),
-              const SizedBox(height: 10),
+              const Icon(Icons.error_outline_rounded, size: 32, color: AppColors.error),
+              AppSpacing.gapH12,
               Text('Unable to load directory: $error'),
-              const SizedBox(height: 10),
-              FilledButton(
+              AppSpacing.gapH24,
+              AppButton.primary(
+                label: 'Retry',
                 onPressed: () => ref.invalidate(selfDirectoryProvider),
-                child: const Text('Retry'),
               ),
             ],
           ),
@@ -211,6 +191,40 @@ class _EmployeeDirectoryPageState extends ConsumerState<EmployeeDirectoryPage> {
       body: content,
     );
   }
+
+  Widget _detailRow(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: isDark ? AppColors.primaryDark : AppColors.primaryLight),
+        AppSpacing.gapW10,
+        Expanded(
+          child: RichText(
+            text: TextSpan(
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: isDark ? AppColors.onSurfaceDark : AppColors.onSurfaceLight,
+              ),
+              children: [
+                TextSpan(
+                  text: '$label: ',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                TextSpan(text: value),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _AvatarPreview extends StatelessWidget {
@@ -221,6 +235,9 @@ class _AvatarPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     if (imageData != null && imageData!.startsWith('data:image')) {
       try {
         final parts = imageData!.split(',');
@@ -235,55 +252,8 @@ class _AvatarPreview extends StatelessWidget {
     }
     return CircleAvatar(
       radius: radius,
-      backgroundColor: const Color(0xFFE7F2FA),
-      child: const Icon(Icons.person_rounded),
+      backgroundColor: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+      child: Icon(Icons.person_rounded, color: isDark ? AppColors.primaryDark : AppColors.primaryLight),
     );
   }
 }
-
-class _DetailRow extends StatelessWidget {
-  const _DetailRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 18, color: const Color(0xFF0E6A89)),
-        const SizedBox(width: 10),
-        Expanded(
-          child: RichText(
-            text: TextSpan(
-              style: const TextStyle(
-                color: Color(0xFF214457),
-                fontSize: 14,
-                height: 1.35,
-              ),
-              children: [
-                TextSpan(
-                  text: '$label: ',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                TextSpan(text: value),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-Widget _detailRow({
-  required IconData icon,
-  required String label,
-  required String value,
-}) => _DetailRow(icon: icon, label: label, value: value);

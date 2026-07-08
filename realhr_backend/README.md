@@ -1,6 +1,6 @@
-# RealHR Backend
+# SmartOffice Backend
 
-Node.js + Express + MySQL backend for the RealHR Flutter app and modern web admin panel.
+Node.js + Express + MySQL backend for the SmartOffice app and modern web admin panel.
 
 ## 1) Setup
 
@@ -24,9 +24,9 @@ Node.js + Express + MySQL backend for the RealHR Flutter app and modern web admi
 
 ## 3) App Credentials
 
-- HR user: `hr.manager@realhr.com` / `Password@123`
-- Super admin: `admin@realhr.com` / `Admin@123`
-- Department manager: `manager@realhr.com` / `Manager@123`
+- HR user: `hr.manager@smartoffice.com` / `Password@123`
+- Super admin: `admin@smartoffice.com` / `Admin@123`
+- Department manager: `manager@smartoffice.com` / `Manager@123`
 
 ## 4) Web Admin Features
 

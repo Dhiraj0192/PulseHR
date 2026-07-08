@@ -1,5 +1,5 @@
 const state = {
-  token: localStorage.getItem('realhr_admin_token') || null,
+  token: localStorage.getItem('smartoffice_admin_token') || null,
   user: null,
   companies: [],
   activeCompanyId: null,
@@ -603,7 +603,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     });
     state.token = res.data.accessToken;
     state.user = res.data.user;
-    localStorage.setItem('realhr_admin_token', state.token);
+    localStorage.setItem('smartoffice_admin_token', state.token);
     showAdmin();
     await loadCompanies();
     adminIdentity.textContent = `${state.user.fullName} (${state.user.role})`;
@@ -621,7 +621,7 @@ companySelect.addEventListener('change', async (e) => {
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => {
-  localStorage.removeItem('realhr_admin_token');
+  localStorage.removeItem('smartoffice_admin_token');
   state.token = null;
   showLogin();
 });
@@ -776,7 +776,7 @@ bindTabs();
     await refreshCompanyScoped();
     updateCompanyIdentity();
   } catch (_err) {
-    localStorage.removeItem('realhr_admin_token');
+    localStorage.removeItem('smartoffice_admin_token');
     state.token = null;
     showLogin();
   }

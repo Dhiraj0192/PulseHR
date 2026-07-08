@@ -1,6 +1,10 @@
 const mysql = require('mysql2/promise');
 const fs = require('fs');
 const path = require('path');
+const dotenv = require('dotenv');
+
+// Load .env from the backend root (one level up from scripts/)
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const sql = fs.readFileSync(path.join(__dirname, 'init_db.sql'), 'utf8');
 
@@ -12,11 +16,10 @@ const statements = sql
 
 (async function() {
   const conn = await mysql.createConnection({
-    host: '127.0.0.1',
-    port: 3306,
-    user: 'root',
-    password: '',
-    database: 'realhr',
+    host: process.env.DB_HOST || '127.0.0.1',
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
     multipleStatements: false
   });
 

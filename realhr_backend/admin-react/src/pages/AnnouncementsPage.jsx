@@ -160,7 +160,7 @@ export default function AnnouncementsPage({
           <div>
             <h2 className="text-2xl font-semibold tracking-tight md:text-2xl">Announcement Management</h2>
             <p className="mt-2 text-sm text-cyan-50 md:text-base">
-              Publish updates, monitor staff communication, and keep everyone aligned in PulseHR.
+              Publish updates, monitor staff communication, and keep everyone aligned in SmartOffice.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -192,7 +192,7 @@ export default function AnnouncementsPage({
         <div className="card p-4">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Total Announcements</p>
           <p className="mt-2 text-3xl font-semibold text-slate-900">{totalAnnouncements}</p>
-          <p className="mt-1 text-xs text-slate-500">Visible to staff in PulseHR app.</p>
+          <p className="mt-1 text-xs text-slate-500">Visible to staff in SmartOffice app.</p>
         </div>
         <div className="card p-4 md:col-span-2">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Latest Published</p>

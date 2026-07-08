@@ -40,7 +40,7 @@ class DioAttendanceRepository implements AttendanceRepository {
     final data = _extractObject(raw);
     final today = _extractObject(data['today']);
     return AttendanceContext(
-      companyName: (data['companyName'] ?? 'PulseHR').toString(),
+      companyName: (data['companyName'] ?? 'Smart Office').toString(),
       officeLatitude: _toDouble(data['officeLatitude']),
       officeLongitude: _toDouble(data['officeLongitude']),
       officeRadiusMeters: _toInt(data['officeRadiusMeters']) ?? 200,

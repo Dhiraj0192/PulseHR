@@ -1,9 +1,15 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pulsehr/src/core/models.dart';
 import 'package:pulsehr/src/core/providers.dart';
+import 'package:pulsehr/src/core/design/app_colors.dart';
+import 'package:pulsehr/src/core/design/app_radius.dart';
+import 'package:pulsehr/src/core/design/app_spacing.dart';
+import 'package:pulsehr/src/core/widgets/app_avatar.dart';
+import 'package:pulsehr/src/core/widgets/app_card.dart';
+import 'package:pulsehr/src/core/widgets/app_skeleton.dart';
+import 'package:pulsehr/src/core/widgets/app_button.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -14,7 +20,16 @@ class DashboardPage extends ConsumerWidget {
     final profileAsync = ref.watch(selfProfileProvider);
 
     if (snapshotAsync.isLoading || profileAsync.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return ListView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        children: [
+          AppSkeleton.card(height: 140),
+          AppSpacing.gapH12,
+          AppSkeleton.card(height: 80),
+          AppSpacing.gapH12,
+          AppSkeleton.card(height: 120),
+        ],
+      );
     }
 
     if (snapshotAsync.hasError) {
@@ -49,33 +64,67 @@ class DashboardPage extends ConsumerWidget {
     final hasAnnouncement = announcements.isNotEmpty;
     final latestAnnouncement = hasAnnouncement ? announcements.first : null;
 
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final width = MediaQuery.of(context).size.width;
+    final isTabletOrDesktop = width >= 600;
+
     return ListView(
-      padding: const EdgeInsets.only(top: 8, bottom: 16),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       children: [
         _DashboardProfileCard(profile: profile),
         const _SectionTitle(title: "Today's Focus"),
-        Card(
-          child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: Color(0xFFE7F2F8),
-              child: Icon(Icons.timeline_rounded),
-            ),
-            title: const Text('Attendance Snapshot'),
-            subtitle: Text(snapshot.attendanceSummary),
+        AppCard(
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: BoxDecoration(
+                  color: isDark ? AppColors.primaryContainerDark : AppColors.primaryContainerLight,
+                  borderRadius: AppRadius.borderMD,
+                ),
+                child: Icon(
+                  Icons.timeline_rounded,
+                  color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
+                  size: 22,
+                ),
+              ),
+              AppSpacing.gapW12,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Attendance Snapshot',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+                      ),
+                    ),
+                    AppSpacing.gapH4,
+                    Text(
+                      snapshot.attendanceSummary,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         if (focusMetrics.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
             child: GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: focusMetrics.length.clamp(0, 4),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 1.7,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: isTabletOrDesktop ? 4 : 2,
+                crossAxisSpacing: AppSpacing.md,
+                mainAxisSpacing: AppSpacing.md,
+                childAspectRatio: isTabletOrDesktop ? 2.0 : 1.6,
               ),
               itemBuilder: (context, index) {
                 final metric = focusMetrics[index];
@@ -84,7 +133,7 @@ class DashboardPage extends ConsumerWidget {
             ),
           )
         else
-          const Card(
+          const AppCard(
             child: ListTile(
               title: Text('No focus metrics available'),
               subtitle: Text('Useful summaries will appear once synced.'),
@@ -92,44 +141,45 @@ class DashboardPage extends ConsumerWidget {
           ),
         const _SectionTitle(title: 'Announcements'),
         if (hasAnnouncement)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.campaign_outlined),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          latestAnnouncement!.title,
-                          style: const TextStyle(fontWeight: FontWeight.w800),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.campaign_outlined,
+                      color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
+                    ),
+                    AppSpacing.gapW8,
+                    Expanded(
+                      child: Text(
+                        latestAnnouncement!.title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      Text(
-                        _relativeTimeLabel(latestAnnouncement.createdAt),
-                        style: const TextStyle(
-                          color: Color(0xFF607582),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (latestAnnouncement.message.trim().isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    ),
                     Text(
-                      latestAnnouncement.message,
-                      style: const TextStyle(height: 1.3),
+                      _relativeTimeLabel(latestAnnouncement.createdAt),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+                      ),
                     ),
                   ],
+                ),
+                if (latestAnnouncement.message.trim().isNotEmpty) ...[
+                  AppSpacing.gapH12,
+                  Text(
+                    latestAnnouncement.message,
+                    style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+                  ),
                 ],
-              ),
+              ],
             ),
           )
         else
-          const Card(
+          const AppCard(
             child: ListTile(
               leading: Icon(Icons.notifications_none_rounded),
               title: Text('No announcements'),
@@ -137,14 +187,39 @@ class DashboardPage extends ConsumerWidget {
             ),
           ),
         const _SectionTitle(title: 'Daily Motivation'),
-        Card(
-          child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: Color(0xFFE8F7EC),
-              child: Icon(Icons.bolt_rounded, color: Color(0xFF188848)),
-            ),
-            title: const Text('Keep your momentum strong'),
-            subtitle: Text(motivationMessage),
+        AppCard(
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE8F7EC),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.bolt_rounded, color: Color(0xFF188848), size: 24),
+              ),
+              AppSpacing.gapW16,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Keep your momentum strong',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    AppSpacing.gapH4,
+                    Text(
+                      motivationMessage,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -170,20 +245,34 @@ class _DashboardProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF0E5F7C), Color(0xFF1CA6BF)],
+            colors: isDark
+                ? [AppColors.surfaceDark, const Color(0xFF334155)]
+                : [AppColors.primaryLight, const Color(0xFF1CA6BF)],
           ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: AppRadius.borderLG,
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: AppColors.primaryLight.withValues(alpha: 0.15),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
         ),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
               child: Column(
@@ -191,66 +280,56 @@ class _DashboardProfileCard extends StatelessWidget {
                 children: [
                   Text(
                     profile.name,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    style: theme.textTheme.titleLarge?.copyWith(
                       color: Colors.white,
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  AppSpacing.gapH4,
                   Text(
                     profile.designation,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.9),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Phone: ${profile.phone}',
-                    style: const TextStyle(color: Colors.white),
+                  AppSpacing.gapH12,
+                  Row(
+                    children: [
+                      const Icon(Icons.mail_outline_rounded, color: Colors.white70, size: 14),
+                      AppSpacing.gapW8,
+                      Expanded(
+                        child: Text(
+                          profile.email,
+                          style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Email: ${profile.email}',
-                    style: const TextStyle(color: Colors.white),
+                  AppSpacing.gapH4,
+                  Row(
+                    children: [
+                      const Icon(Icons.phone_outlined, color: Colors.white70, size: 14),
+                      AppSpacing.gapW8,
+                      Text(
+                        profile.phone,
+                        style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 14),
-            _AvatarPreview(imageData: profile.avatarImage),
+            AppSpacing.gapW16,
+            AppAvatar(
+              fullName: profile.name,
+              imageData: profile.avatarImage,
+              size: AppAvatarSize.xl,
+            ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _AvatarPreview extends StatelessWidget {
-  const _AvatarPreview({required this.imageData});
-
-  final String? imageData;
-
-  @override
-  Widget build(BuildContext context) {
-    if (imageData != null && imageData!.startsWith('data:image')) {
-      try {
-        final parts = imageData!.split(',');
-        if (parts.length >= 2) {
-          final bytes = base64Decode(parts.last);
-          return CircleAvatar(radius: 44, backgroundImage: MemoryImage(bytes));
-        }
-      } catch (_) {}
-    }
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white38, width: 2),
-      ),
-      child: const CircleAvatar(
-        radius: 44,
-        backgroundColor: Colors.white24,
-        child: Icon(Icons.person_rounded, color: Colors.white, size: 40),
       ),
     );
   }
@@ -263,13 +342,18 @@ class _FocusMetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFD8EAF3)),
+        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+        borderRadius: AppRadius.borderLG,
+        border: Border.all(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+        ),
       ),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -277,10 +361,9 @@ class _FocusMetricCard extends StatelessWidget {
             metric.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF2B4C5C),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
               fontWeight: FontWeight.w700,
-              fontSize: 12,
             ),
           ),
           const Spacer(),
@@ -288,19 +371,20 @@ class _FocusMetricCard extends StatelessWidget {
             metric.value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w900,
+            ),
           ),
-          const SizedBox(height: 2),
+          AppSpacing.gapH4,
           Text(
             metric.change,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Color(0xFF618295),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: metric.change.contains('+') || metric.change.contains('On Time')
+                  ? AppColors.success
+                  : AppColors.onSurfaceVariantLight,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
             ),
           ),
         ],
@@ -319,15 +403,21 @@ class _ErrorBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline_rounded, size: 32),
-            const SizedBox(height: 12),
-            Text(message),
-            const SizedBox(height: 12),
-            FilledButton(onPressed: onRetry, child: const Text('Retry')),
+            const Icon(Icons.error_outline_rounded, size: 40, color: AppColors.error),
+            AppSpacing.gapH16,
+            Text(
+              message,
+              textAlign: TextAlign.center,
+            ),
+            AppSpacing.gapH24,
+            AppButton.primary(
+              label: 'Retry',
+              onPressed: onRetry,
+            ),
           ],
         ),
       ),
@@ -342,13 +432,14 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.lg, AppSpacing.sm),
       child: Text(
         title,
-        style: Theme.of(
-          context,
-        ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
       ),
     );
   }

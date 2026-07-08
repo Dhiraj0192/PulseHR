@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'realhr_admin_token';
+const TOKEN_KEY = 'smartoffice_admin_token';
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY);

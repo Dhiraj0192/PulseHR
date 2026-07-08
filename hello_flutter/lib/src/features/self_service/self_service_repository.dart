@@ -35,7 +35,7 @@ class DioSelfServiceRepository implements SelfServiceRepository {
           ? raw['data'] as Map<String, dynamic>
           : raw;
       return EmployeeProfile(
-        name: (data['name'] ?? data['fullName'] ?? 'PulseHR User').toString(),
+        name: (data['name'] ?? data['fullName'] ?? 'Smart Office User').toString(),
         employeeCode: (data['employeeCode'] ?? data['code'] ?? '-').toString(),
         department: (data['department'] ?? '-').toString(),
         designation: (data['designation'] ?? '-').toString(),

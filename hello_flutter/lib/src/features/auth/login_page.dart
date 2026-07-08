@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:pulsehr/src/core/design/app_colors.dart';
+import 'package:pulsehr/src/core/design/app_radius.dart';
+import 'package:pulsehr/src/core/design/app_spacing.dart';
+import 'package:pulsehr/src/core/widgets/app_button.dart';
+import 'package:pulsehr/src/core/widgets/app_badge.dart';
+import 'package:pulsehr/src/core/widgets/app_text_field.dart';
 
 class LoginPage extends StatefulWidget {
   final Future<String?> Function(String email, String password) onSignIn;
@@ -12,7 +18,7 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _emailController = TextEditingController(text: 'hr.manager@realhr.com');
+  final _emailController = TextEditingController(text: 'hr.manager@smartoffice.com');
   final _passwordController = TextEditingController(text: 'Password@123');
   final _biometricAuth = LocalAuthentication();
   final _secureStorage = const FlutterSecureStorage();
@@ -41,248 +47,147 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFE4F4FB), Color(0xFFF1FAFF), Color(0xFFFFFFFF)],
+            colors: isDark
+                ? [AppColors.backgroundDark, const Color(0xFF1E293B)]
+                : [const Color(0xFFE2E8F0), AppColors.backgroundLight],
           ),
         ),
         child: SafeArea(
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        top: 70,
-                        right: -30,
-                        child: Container(
-                          width: 190,
-                          height: 190,
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF7FD8EA,
-                            ).withValues(alpha: 0.18),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                      const Positioned(
-                        top: 120,
-                        left: 28,
-                        child: Opacity(
-                          opacity: 0.08,
-                          child: Text(
-                            'PULSEHR',
-                            style: TextStyle(
-                              fontSize: 74,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 4,
-                              color: Color(0xFF0C4B66),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xl),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Card(
+                  elevation: 0,
+                  color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: AppRadius.borderXL,
+                    side: BorderSide(
+                      color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                      width: 1.0,
+                    ),
                   ),
-                ),
-              ),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: constraints.maxHeight - 32,
-                      ),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 440),
-                          child: Card(
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                              side: BorderSide(
-                                color: const Color(
-                                  0xFFBEE6F2,
-                                ).withValues(alpha: 0.55),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xxl),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const _LoginGraphicHeader(),
+                        AppSpacing.gapH24,
+                        Row(
+                          children: [
+                            Container(
+                              width: 52,
+                              height: 52,
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryLight,
+                                borderRadius: AppRadius.borderMD,
+                              ),
+                              alignment: Alignment.center,
+                              child: Image.asset(
+                                'assets/branding/pulsehr_logo.png',
+                                fit: BoxFit.cover,
+                                width: 52,
+                                height: 52,
+                                errorBuilder: (context, error, stackTrace) => const Icon(
+                                  Icons.bolt,
+                                  color: Colors.white,
+                                  size: 28,
+                                ),
                               ),
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(24),
+                            AppSpacing.gapW16,
+                            Expanded(
                               child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const _LoginCartoonHeader(),
-                                  const SizedBox(height: 16),
-                                  Row(
-                                    children: [
-                                      Container(
-                                        width: 60,
-                                        height: 60,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(
-                                            18,
-                                          ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: const Color(
-                                                0xFF0C4B66,
-                                              ).withValues(alpha: 0.18),
-                                              blurRadius: 20,
-                                              offset: const Offset(0, 10),
-                                            ),
-                                          ],
-                                        ),
-                                        clipBehavior: Clip.antiAlias,
-                                        child: Image.asset(
-                                          'assets/branding/pulsehr_logo.png',
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            FittedBox(
-                                              fit: BoxFit.scaleDown,
-                                              alignment: Alignment.centerLeft,
-                                              child: Text(
-                                                'PulseHR',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .headlineMedium
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w900,
-                                                    ),
-                                              ),
-                                            ),
-                                            const Text(
-                                              'Manage people with confidence',
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                color: Color(0xFF46606D),
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 18),
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: const [
-                                      _Tag(
-                                        icon: Icons.fingerprint_rounded,
-                                        label: 'Attendance',
-                                      ),
-                                      _Tag(
-                                        icon: Icons.request_page_rounded,
-                                        label: 'Leave',
-                                      ),
-                                      _Tag(
-                                        icon: Icons.payments_rounded,
-                                        label: 'Payroll',
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 20),
-                                  TextField(
-                                    controller: _emailController,
-                                    keyboardType: TextInputType.emailAddress,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Email',
-                                      prefixIcon: Icon(
-                                        Icons.mail_outline_rounded,
-                                      ),
+                                  Text(
+                                    'Smart Office',
+                                    style: theme.textTheme.headlineMedium?.copyWith(
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -0.5,
                                     ),
                                   ),
-                                  const SizedBox(height: 12),
-                                  TextField(
-                                    controller: _passwordController,
-                                    obscureText: true,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Password',
-                                      prefixIcon: Icon(
-                                        Icons.lock_outline_rounded,
-                                      ),
+                                  Text(
+                                    'Manage people with confidence',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
                                     ),
-                                  ),
-                                  if (_error != null) ...[
-                                    const SizedBox(height: 10),
-                                    Text(
-                                      _error!,
-                                      style: TextStyle(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.error,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: 18),
-                                  FilledButton.icon(
-                                    onPressed: _isLoading
-                                        ? null
-                                        : () => _handleSignIn(
-                                            saveForBiometric: true,
-                                          ),
-                                    icon: _isLoading
-                                        ? const SizedBox(
-                                            width: 16,
-                                            height: 16,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : const Icon(Icons.login_rounded),
-                                    label: Text(
-                                      _isLoading ? 'Signing In...' : 'Sign In',
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  TextButton.icon(
-                                    onPressed:
-                                        (_isBiometricLoading ||
-                                            !_biometricSupported)
-                                        ? null
-                                        : _handleBiometricAction,
-                                    icon: _isBiometricLoading
-                                        ? const SizedBox(
-                                            width: 16,
-                                            height: 16,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                            ),
-                                          )
-                                        : const Icon(Icons.fingerprint_rounded),
-                                    label: Text(_biometricLabel),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ),
+                        AppSpacing.gapH16,
+                        const Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            AppBadge.info(label: 'Attendance'),
+                            AppBadge.success(label: 'Leave & Offs'),
+                            AppBadge.neutral(label: 'Payroll'),
+                          ],
+                        ),
+                        AppSpacing.gapH24,
+                        AppTextField(
+                          controller: _emailController,
+                          label: 'Email Address',
+                          hintText: 'Enter your email',
+                          prefixIcon: Icons.mail_outline_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        AppSpacing.gapH16,
+                        AppTextField(
+                          controller: _passwordController,
+                          label: 'Password',
+                          hintText: 'Enter your password',
+                          prefixIcon: Icons.lock_outline_rounded,
+                          isPassword: true,
+                        ),
+                        if (_error != null) ...[
+                          AppSpacing.gapH12,
+                          Text(
+                            _error!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.error,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                        AppSpacing.gapH24,
+                        AppButton.primary(
+                          label: _isLoading ? 'Signing In...' : 'Sign In',
+                          isLoading: _isLoading,
+                          icon: Icons.login_rounded,
+                          onPressed: () => _handleSignIn(saveForBiometric: true),
+                        ),
+                        AppSpacing.gapH12,
+                        AppButton.outlined(
+                          label: _biometricLabel,
+                          isLoading: _isBiometricLoading,
+                          icon: Icons.fingerprint_rounded,
+                          onPressed: (_isBiometricLoading || !_biometricSupported)
+                              ? null
+                              : _handleBiometricAction,
+                        ),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -301,21 +206,19 @@ class _LoginPageState extends State<LoginPage> {
       }
       if (!mounted) return;
       final hasSavedCredentials =
-          (savedEmail ?? '').trim().isNotEmpty &&
-          (savedPassword ?? '').trim().isNotEmpty;
+          (savedEmail ?? '').trim().isNotEmpty && (savedPassword ?? '').trim().isNotEmpty;
       final hasEnrolledBiometric = available.isNotEmpty;
-      final deviceSupportsBiometric =
-          supported || canCheck || hasEnrolledBiometric;
+      final deviceSupportsBiometric = supported || canCheck || hasEnrolledBiometric;
       setState(() {
         _biometricSupported = deviceSupportsBiometric;
         _biometricReady = deviceSupportsBiometric && hasSavedCredentials;
         _biometricLabel = !deviceSupportsBiometric
             ? 'Biometrics unavailable'
             : hasSavedCredentials
-            ? 'Use Biometrics'
-            : hasEnrolledBiometric
-            ? 'Enable Biometrics'
-            : 'Set up fingerprint first';
+                ? 'Use Biometrics'
+                : hasEnrolledBiometric
+                    ? 'Enable Biometrics'
+                    : 'Set up fingerprint first';
       });
     } catch (_) {
       if (!mounted) return;
@@ -372,17 +275,14 @@ class _LoginPageState extends State<LoginPage> {
 
     if (!_biometricSupported) {
       setState(() {
-        _error =
-            'This device does not support biometric or secure device authentication.';
+        _error = 'This device does not support biometric authentication.';
       });
       return;
     }
 
-    if (_emailController.text.trim().isEmpty ||
-        _passwordController.text.trim().isEmpty) {
+    if (_emailController.text.trim().isEmpty || _passwordController.text.trim().isEmpty) {
       setState(() {
-        _error =
-            'Enter your email and password first, then tap Enable Biometrics.';
+        _error = 'Enter your credentials first, then tap Enable Biometrics.';
       });
       return;
     }
@@ -395,7 +295,6 @@ class _LoginPageState extends State<LoginPage> {
 
       final authenticated = await _biometricAuth.authenticate(
         localizedReason: 'Confirm to enable biometric sign in for PulseHR',
-
         options: const AuthenticationOptions(
           biometricOnly: false,
           stickyAuth: true,
@@ -411,7 +310,7 @@ class _LoginPageState extends State<LoginPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error = 'Unable to enable biometrics right now. Please try again.';
+        _error = 'Unable to enable biometrics. Please try again.';
         _isBiometricLoading = false;
       });
       return;
@@ -433,15 +332,13 @@ class _LoginPageState extends State<LoginPage> {
         if (!mounted) return;
         setState(() {
           _isBiometricLoading = false;
-          _error =
-              'Use email and password once first to enable biometric sign in.';
+          _error = 'Use email and password once first to enable biometric sign in.';
         });
         return;
       }
 
       final authenticated = await _biometricAuth.authenticate(
         localizedReason: 'Authenticate to access your PulseHR workspace',
-
         options: const AuthenticationOptions(
           biometricOnly: false,
           stickyAuth: true,
@@ -469,208 +366,36 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-class _Tag extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _Tag({required this.icon, required this.label});
+class _LoginGraphicHeader extends StatelessWidget {
+  const _LoginGraphicHeader();
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      height: 120,
       decoration: BoxDecoration(
-        color: const Color(0xFFEAF3F8),
-        borderRadius: BorderRadius.circular(12),
+        color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
+        borderRadius: AppRadius.borderLG,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: const Color(0xFF0E607D)),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
-}
-
-class _LoginCartoonHeader extends StatelessWidget {
-  const _LoginCartoonHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 180,
+      alignment: Alignment.center,
       child: Stack(
+        alignment: Alignment.center,
         children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 18,
-            child: Container(
-              height: 96,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    const Color(0xFFDDF5FB),
-                    const Color(0xFFC9EDF7).withValues(alpha: 0.72),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(28),
-              ),
-            ),
-          ),
-          const Positioned(
-            left: 8,
-            top: 24,
-            child: _DeskScenePerson(
-              skin: Color(0xFFE0AB88),
-              shirt: Color(0xFF0D7A96),
-              hair: Color(0xFF173042),
-            ),
-          ),
-          const Positioned(
-            right: 6,
-            top: 16,
-            child: _DeskScenePerson(
-              skin: Color(0xFFD69B74),
-              shirt: Color(0xFFF5A623),
-              hair: Color(0xFF2F2A30),
-            ),
+          Icon(
+            Icons.domain,
+            size: 64,
+            color: isDark ? AppColors.primaryContainerDark : AppColors.primaryContainerLight,
           ),
           Positioned(
-            left: 70,
-            top: 34,
-            child: Container(
-              width: 148,
-              height: 102,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(26),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0C4B66).withValues(alpha: 0.1),
-                    blurRadius: 22,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    height: 18,
-                    margin: const EdgeInsets.fromLTRB(16, 18, 16, 14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE7F5FB),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                  Container(
-                    height: 50,
-                    margin: const EdgeInsets.symmetric(horizontal: 18),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD7EFF7),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Icon(
-                          Icons.fingerprint_rounded,
-                          color: Color(0xFF0D7A96),
-                        ),
-                        Icon(Icons.payments_rounded, color: Color(0xFF0D7A96)),
-                        Icon(Icons.badge_rounded, color: Color(0xFF0D7A96)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+            right: 20,
+            bottom: 20,
+            child: CircleAvatar(
+              backgroundColor: AppColors.primaryLight,
+              radius: 12,
+              child: const Icon(Icons.bolt, color: Colors.white, size: 14),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DeskScenePerson extends StatelessWidget {
-  const _DeskScenePerson({
-    required this.skin,
-    required this.shirt,
-    required this.hair,
-  });
-
-  final Color skin;
-  final Color shirt;
-  final Color hair;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 92,
-      height: 124,
-      child: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          Positioned(
-            top: 10,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(color: skin, shape: BoxShape.circle),
-            ),
-          ),
-          Positioned(
-            top: 2,
-            child: Container(
-              width: 42,
-              height: 22,
-              decoration: BoxDecoration(
-                color: hair,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(18),
-                  bottom: Radius.circular(10),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 44,
-            child: Container(
-              width: 58,
-              height: 44,
-              decoration: BoxDecoration(
-                color: shirt,
-                borderRadius: BorderRadius.circular(18),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 84,
-            left: 28,
-            child: Container(
-              width: 12,
-              height: 28,
-              decoration: BoxDecoration(
-                color: hair.withValues(alpha: 0.78),
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 84,
-            right: 28,
-            child: Container(
-              width: 12,
-              height: 28,
-              decoration: BoxDecoration(
-                color: hair.withValues(alpha: 0.78),
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          ),
+          )
         ],
       ),
     );

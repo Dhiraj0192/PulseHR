@@ -6,6 +6,13 @@ import 'package:pulsehr/src/core/models.dart';
 import 'package:pulsehr/src/core/providers.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:pulsehr/src/core/design/app_colors.dart';
+import 'package:pulsehr/src/core/design/app_radius.dart';
+import 'package:pulsehr/src/core/design/app_spacing.dart';
+import 'package:pulsehr/src/core/widgets/app_button.dart';
+import 'package:pulsehr/src/core/widgets/app_card.dart';
+import 'package:pulsehr/src/core/widgets/app_badge.dart';
+import 'package:pulsehr/src/core/widgets/app_text_field.dart';
 
 class AttendancePage extends ConsumerStatefulWidget {
   const AttendancePage({super.key});
@@ -100,18 +107,8 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
 
   String _formatDisplayDate(DateTime date) {
     const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
@@ -119,10 +116,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
   double? get _distanceMeters {
     final c = _context;
     final p = _position;
-    if (c == null ||
-        p == null ||
-        c.officeLatitude == null ||
-        c.officeLongitude == null) {
+    if (c == null || p == null || c.officeLatitude == null || c.officeLongitude == null) {
       return null;
     }
     return Geolocator.distanceBetween(
@@ -170,8 +164,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
 
   bool get _canCheckIn => _context?.canCheckIn ?? false;
   bool get _canCheckOut => _context?.canCheckOut ?? false;
-  bool get _canSubmitAttendance =>
-      _hasOfficeLocation && _position != null && _withinRadius;
+  bool get _canSubmitAttendance => _hasOfficeLocation && _position != null && _withinRadius;
 
   String get _locationGateMessage {
     final c = _context;
@@ -207,9 +200,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
 
   Future<void> _submitCheckIn() async {
     if (!_canSubmitAttendance) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_locationGateMessage)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_locationGateMessage)));
       return;
     }
     final position = _position ?? await _resolvePosition();
@@ -231,9 +222,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(result.message),
-        backgroundColor: result.ok
-            ? Colors.green.shade700
-            : Colors.red.shade700,
+        backgroundColor: result.ok ? AppColors.success : AppColors.error,
       ),
     );
     if (result.ok) {
@@ -243,9 +232,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
 
   Future<void> _submitCheckOut() async {
     if (!_canSubmitAttendance) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_locationGateMessage)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_locationGateMessage)));
       return;
     }
     final position = _position ?? await _resolvePosition();
@@ -267,9 +254,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(result.message),
-        backgroundColor: result.ok
-            ? Colors.green.shade700
-            : Colors.red.shade700,
+        backgroundColor: result.ok ? AppColors.success : AppColors.error,
       ),
     );
     if (result.ok) {
@@ -282,8 +267,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
       context: context,
       firstDate: DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now(),
-      initialDate:
-          _fromDate ?? DateTime.now().subtract(const Duration(days: 7)),
+      initialDate: _fromDate ?? DateTime.now().subtract(const Duration(days: 7)),
     );
     if (picked != null) {
       setState(() => _fromDate = picked);
@@ -333,7 +317,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     final rows = _filteredRecords;
     if (rows.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No attendance records to export.')),
+        const SnackBar(content: Text('No records to export.')),
       );
       return;
     }
@@ -353,19 +337,6 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
 
   String _csvCell(String input) => '"${input.replaceAll('"', '""')}"';
 
-  String _formatServerTime(String? raw) {
-    if (raw == null || raw.trim().isEmpty) return '--';
-    try {
-      final dt = DateTime.parse(raw).toLocal();
-      final h = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-      final m = dt.minute.toString().padLeft(2, '0');
-      final p = dt.hour >= 12 ? 'PM' : 'AM';
-      return '$h:$m $p';
-    } catch (_) {
-      return raw;
-    }
-  }
-
   bool _hasTimeValue(String? raw) {
     if (raw == null) return false;
     final value = raw.trim();
@@ -374,6 +345,9 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -381,44 +355,22 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     final c = _context;
     final todayRecord = _todayRecord;
     final currentStatus = todayRecord?.status ?? c?.status ?? 'Not checked in';
-    final checkedInToday =
-        _hasTimeValue(c?.checkIn) || _hasTimeValue(todayRecord?.checkIn);
-    final checkedOutToday =
-        _hasTimeValue(c?.checkOut) || _hasTimeValue(todayRecord?.checkOut);
+    final checkedInToday = _hasTimeValue(c?.checkIn) || _hasTimeValue(todayRecord?.checkIn);
+    final checkedOutToday = _hasTimeValue(c?.checkOut) || _hasTimeValue(todayRecord?.checkOut);
     final isDayCompleted = checkedOutToday;
     final showCheckOut = !isDayCompleted && (_canCheckOut || checkedInToday);
-    final canPressAction =
-        !_checkingIn &&
-        !_checkingOut &&
-        _canSubmitAttendance &&
-        !isDayCompleted;
+    final canPressAction = !_checkingIn && !_checkingOut && _canSubmitAttendance && !isDayCompleted;
     final actionLabel = _checkingIn || _checkingOut
         ? 'Please wait...'
         : showCheckOut
-        ? 'Check Out Now'
-        : isDayCompleted
-        ? 'Attendance Completed for Today'
-        : 'Check In Now';
-    final actionIcon = _checkingIn || _checkingOut
-        ? const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
-        : Icon(showCheckOut ? Icons.logout_rounded : Icons.login_rounded);
+            ? 'Check Out Now'
+            : isDayCompleted
+                ? 'Attendance Completed'
+                : 'Check In Now';
+
     final rawShiftName = c?.shiftName?.trim() ?? '';
-    final rawShiftStart = c?.shiftStartTime?.trim() ?? '';
-    final rawShiftEnd = c?.shiftEndTime?.trim() ?? '';
-    final shiftName = rawShiftName.isNotEmpty
-        ? rawShiftName
-        : 'No shift assigned';
-    final shiftTiming = rawShiftStart.isNotEmpty && rawShiftEnd.isNotEmpty
-        ? '$rawShiftStart - $rawShiftEnd'
-        : 'Timing not assigned';
-    final lateMinutes =
-        (todayRecord?.lateArrivalMinutes ?? c?.lateArrivalMinutes ?? 0);
-    final overtimeMinutes =
-        (todayRecord?.overtimeMinutes ?? c?.overtimeMinutes ?? 0);
+    final shiftName = rawShiftName.isNotEmpty ? rawShiftName : 'No shift assigned';
+
     final visibleRecords = _filteredRecords;
     final safeBottom = MediaQuery.of(context).padding.bottom;
     const collapsedSheetPeek = 140.0;
@@ -427,11 +379,9 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
       children: [
         Positioned.fill(
           child: SingleChildScrollView(
-            padding: EdgeInsets.only(
-              bottom: collapsedSheetPeek + safeBottom + 20,
-            ),
+            padding: EdgeInsets.only(bottom: collapsedSheetPeek + safeBottom + 20),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -439,46 +389,41 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
                     width: double.infinity,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFF0A4A62).withValues(alpha: 0.96),
-                          const Color(0xFF2AA7C1).withValues(alpha: 0.96),
-                        ],
+                        colors: isDark
+                            ? [AppColors.surfaceVariantDark, const Color(0xFF334155)]
+                            : [const Color(0xFF0A4A62), const Color(0xFF2AA7C1)],
                       ),
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: AppRadius.borderLG,
                     ),
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Row(
                       children: [
-                        const CircleAvatar(
-                          radius: 24,
-                          backgroundColor: Colors.white24,
-                          child: Icon(
-                            Icons.fingerprint_rounded,
-                            color: Colors.white,
-                          ),
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: Colors.white.withValues(alpha: 0.16),
+                          child: const Icon(Icons.fingerprint_rounded, color: Colors.white),
                         ),
-                        const SizedBox(width: 12),
+                        AppSpacing.gapW12,
                         Expanded(
                           child: Text(
                             'Track your attendance in a clean, simple flow.',
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                   _OfficeMapCard(
                     officeLatitude: c?.officeLatitude,
                     officeLongitude: c?.officeLongitude,
                     officeRadiusMeters: c?.officeRadiusMeters ?? 200,
                     currentPosition: _position,
                   ),
-                  const SizedBox(height: 12),
+                  AppSpacing.gapH12,
                   Row(
                     children: [
                       Expanded(
@@ -486,101 +431,71 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
                           label: 'Today Status',
                           value: currentStatus,
                           icon: Icons.verified_rounded,
-                          accent: _canCheckIn
-                              ? const Color(0xFFB8332A)
-                              : const Color(0xFF1D7D47),
+                          accent: isDark ? AppColors.primaryDark : AppColors.primaryLight,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      AppSpacing.gapW10,
                       Expanded(
                         child: _SummaryCard(
                           label: 'Assigned Shift',
                           value: shiftName,
                           icon: Icons.work_history_rounded,
-                          accent: const Color(0xFF0A566F),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _SummaryCard(
-                          label: 'Shift Timing',
-                          value: shiftTiming,
-                          icon: Icons.schedule_rounded,
-                          accent: const Color(0xFF0A566F),
+                          accent: isDark ? AppColors.primaryDark : AppColors.primaryLight,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x14000000),
-                          blurRadius: 24,
-                          offset: Offset(0, 10),
-                        ),
-                      ],
-                    ),
+                  AppSpacing.gapH12,
+                  AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
                           'Check In / Check Out',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800),
+                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                         ),
-                        
-                        const SizedBox(height: 10),
+                        AppSpacing.gapH8,
                         Text(
                           isDayCompleted
                               ? 'You have already checked out today. Check-in will be available on the next day.'
                               : _locationGateMessage,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: isDayCompleted
-                                    ? const Color(0xFF0A566F)
-                                    : _canSubmitAttendance
-                                    ? const Color(0xFF1D7D47)
-                                    : const Color(0xFFB8332A),
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                        
-                        const SizedBox(height: 14),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: !canPressAction
-                                ? null
-                                : (showCheckOut
-                                      ? _submitCheckOut
-                                      : _submitCheckIn),
-                            icon: actionIcon,
-                            label: Text(actionLabel),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: isDayCompleted
+                                ? (isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight)
+                                : _canSubmitAttendance
+                                    ? AppColors.success
+                                    : AppColors.error,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
+                        AppSpacing.gapH16,
+                        AppButton.primary(
+                          label: actionLabel,
+                          isLoading: _checkingIn || _checkingOut,
+                          icon: showCheckOut ? Icons.logout_rounded : Icons.login_rounded,
+                          onPressed: !canPressAction
+                              ? null
+                              : (showCheckOut ? _submitCheckOut : _submitCheckIn),
+                          fullWidth: true,
+                        ),
                         if (!_canSubmitAttendance && !isDayCompleted) ...[
-                          const SizedBox(height: 8),
-                          OutlinedButton.icon(
+                          AppSpacing.gapH8,
+                          AppButton.outlined(
+                            label: 'Refresh Current Location',
+                            icon: Icons.my_location_rounded,
                             onPressed: _refreshLocation,
-                            icon: const Icon(Icons.my_location_rounded),
-                            label: const Text('Refresh Current Location'),
+                            fullWidth: true,
                           ),
                         ],
                       ],
                     ),
                   ),
                   if (_error != null) ...[
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH12,
                     Text(
                       _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppColors.error,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -600,62 +515,60 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
             expand: false,
             builder: (context, scrollController) {
               return Container(
-                margin: const EdgeInsets.symmetric(horizontal: 12),
+                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.97),
+                  color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(26),
                   ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x12000000),
-                      blurRadius: 24,
-                      offset: Offset(0, -6),
-                    ),
-                  ],
+                  border: Border.all(
+                    color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                  ),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 16,
+                            offset: const Offset(0, -4),
+                          ),
+                        ],
                 ),
                 child: ListView(
                   controller: scrollController,
                   padding: EdgeInsets.zero,
                   children: [
-                    const SizedBox(height: 8),
+                    AppSpacing.gapH8,
                     Center(
                       child: Container(
                         width: 48,
                         height: 5,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD9E5EE),
-                          borderRadius: BorderRadius.circular(999),
+                          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+                          borderRadius: AppRadius.borderFull,
                         ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             'Attendance History',
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w800),
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                           ),
                           Row(
                             children: [
                               TextButton.icon(
-                                onPressed: _loadingHistory
-                                    ? null
-                                    : _exportAttendance,
-                                icon: const Icon(Icons.upload_rounded),
+                                onPressed: _loadingHistory ? null : _exportAttendance,
+                                icon: const Icon(Icons.upload_rounded, size: 18),
                                 label: const Text('Export'),
                               ),
                               TextButton.icon(
-                                onPressed: _loadingHistory
-                                    ? null
-                                    : _applyFilters,
-                                icon: const Icon(Icons.filter_alt_rounded),
-                                label: Text(
-                                  _loadingHistory ? 'Loading...' : 'Apply',
-                                ),
+                                onPressed: _loadingHistory ? null : _applyFilters,
+                                icon: const Icon(Icons.filter_alt_rounded, size: 18),
+                                label: Text(_loadingHistory ? 'Loading...' : 'Apply'),
                               ),
                             ],
                           ),
@@ -663,44 +576,31 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: TextField(
-                        onChanged: (value) =>
-                            setState(() => _searchQuery = value),
-                        decoration: InputDecoration(
-                          hintText: 'Search history',
-                          prefixIcon: const Icon(Icons.search_rounded),
-                          suffixIcon: _searchQuery.isEmpty
-                              ? null
-                              : IconButton(
-                                  icon: const Icon(Icons.clear_rounded),
-                                  onPressed: () =>
-                                      setState(() => _searchQuery = ''),
-                                ),
-                        ),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                      child: AppTextField(
+                        label: 'Search History',
+                        hintText: 'Search date, check-in, or status',
+                        prefixIcon: Icons.search_rounded,
+                        onChanged: (value) => setState(() => _searchQuery = value),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    AppSpacing.gapH12,
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                       child: Row(
                         children: [
                           Expanded(
                             child: _DateBox(
                               label: 'From',
-                              value: _fromDate == null
-                                  ? 'Select'
-                                  : _formatDisplayDate(_fromDate!),
+                              value: _fromDate == null ? 'Select' : _formatDisplayDate(_fromDate!),
                               onTap: _pickFromDate,
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          AppSpacing.gapW10,
                           Expanded(
                             child: _DateBox(
                               label: 'To',
-                              value: _toDate == null
-                                  ? 'Select'
-                                  : _formatDisplayDate(_toDate!),
+                              value: _toDate == null ? 'Select' : _formatDisplayDate(_toDate!),
                               onTap: _pickToDate,
                             ),
                           ),
@@ -708,7 +608,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton(
@@ -719,22 +619,20 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
                     ),
                     if (_loadingHistory)
                       const Padding(
-                        padding: EdgeInsets.all(24),
+                        padding: EdgeInsets.all(AppSpacing.xxl),
                         child: Center(child: CircularProgressIndicator()),
                       )
                     else if (visibleRecords.isEmpty)
                       const Padding(
-                        padding: EdgeInsets.all(20),
+                        padding: EdgeInsets.all(AppSpacing.xxl),
                         child: Center(
-                          child: Text(
-                            'No attendance records found for this range.',
-                          ),
+                          child: Text('No attendance records found.'),
                         ),
                       )
                     else
                       ...visibleRecords.map(
                         (record) => Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
                           child: _AttendanceTile(record: record),
                         ),
                       ),
@@ -765,6 +663,9 @@ class _OfficeMapCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     final office = officeLatitude != null && officeLongitude != null
         ? LatLng(officeLatitude!, officeLongitude!)
         : const LatLng(27.7172, 85.3240);
@@ -774,7 +675,7 @@ class _OfficeMapCard extends StatelessWidget {
     final center = current ?? office;
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: AppRadius.borderLG,
       child: SizedBox(
         height: 220,
         child: Stack(
@@ -799,10 +700,8 @@ class _OfficeMapCard extends StatelessWidget {
                         point: office,
                         radius: officeRadiusMeters.toDouble(),
                         useRadiusInMeter: true,
-                        color: const Color(0xFF2AA7C1).withValues(alpha: 0.16),
-                        borderColor: const Color(
-                          0xFF0A4A62,
-                        ).withValues(alpha: 0.85),
+                        color: AppColors.primaryLight.withValues(alpha: 0.12),
+                        borderColor: AppColors.primaryLight,
                         borderStrokeWidth: 2,
                       ),
                     ],
@@ -813,14 +712,14 @@ class _OfficeMapCard extends StatelessWidget {
                       point: office,
                       width: 44,
                       height: 44,
-                      child: const DecoratedBox(
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Color(0xFFFFD65A),
+                          color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.apartment_rounded,
-                          color: Color(0xFF0A4A62),
+                          color: Colors.white,
                           size: 22,
                         ),
                       ),
@@ -832,7 +731,7 @@ class _OfficeMapCard extends StatelessWidget {
                         height: 34,
                         child: const DecoratedBox(
                           decoration: BoxDecoration(
-                            color: Color(0xFF1D7D47),
+                            color: AppColors.success,
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
@@ -847,33 +746,27 @@ class _OfficeMapCard extends StatelessWidget {
               ],
             ),
             Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
+              left: AppSpacing.lg,
+              right: AppSpacing.lg,
+              bottom: AppSpacing.lg,
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.42),
-                  borderRadius: BorderRadius.circular(16),
+                  color: Colors.black.withValues(alpha: 0.5),
+                  borderRadius: AppRadius.borderMD,
                 ),
                 child: Row(
                   children: [
-                    const CircleAvatar(
-                      radius: 18,
-                      backgroundColor: Colors.white24,
-                      child: Icon(Icons.place_rounded, color: Colors.white),
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Text(
-                        'Office map',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    const Icon(Icons.place_rounded, color: Colors.white, size: 18),
+                    AppSpacing.gapW8,
+                    Text(
+                      'Office map',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ],
@@ -902,26 +795,33 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: accent.withValues(alpha: 0.18)),
+        color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+        borderRadius: AppRadius.borderLG,
+        border: Border.all(color: isDark ? AppColors.borderDark : AppColors.borderLight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: accent),
-          const SizedBox(height: 10),
+          Icon(icon, color: accent, size: 20),
+          AppSpacing.gapH8,
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF617586)),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+            ),
           ),
-          const SizedBox(height: 4),
+          AppSpacing.gapH4,
           Text(
             value,
-            style: TextStyle(fontWeight: FontWeight.w800, color: accent),
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       ),
@@ -942,25 +842,33 @@ class _DateBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: AppRadius.borderMD,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFD8E4EC)),
-          color: const Color(0xFFF8FBFE),
+          borderRadius: AppRadius.borderMD,
+          border: Border.all(color: isDark ? AppColors.borderDark : AppColors.borderLight),
+          color: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               label,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF6A7E8F)),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+              ),
             ),
-            const SizedBox(height: 4),
-            Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+            AppSpacing.gapH4,
+            Text(
+              value,
+              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ],
         ),
       ),
@@ -975,101 +883,59 @@ class _AttendanceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE1EBF2)),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFFEAF3F8),
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    final isCheckIn = record.status.toLowerCase().contains('in');
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+          borderRadius: AppRadius.borderLG,
+          border: Border.all(color: isDark ? AppColors.borderDark : AppColors.borderLight),
+        ),
+        child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+        leading: CircleAvatar(
+          backgroundColor: isDark ? AppColors.surfaceVariantDark : AppColors.surfaceVariantLight,
           child: Icon(
             Icons.access_time_filled_rounded,
             size: 18,
-            color: Color(0xFF0A5670),
+            color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
           ),
         ),
         title: Text(
           record.date,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+          style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.only(top: AppSpacing.xs),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'In: ${record.checkIn} | Out: ${record.checkOut}',
-                style: const TextStyle(color: Color(0xFF344754)),
+                style: theme.textTheme.bodyMedium,
               ),
-              const SizedBox(height: 4),
+              AppSpacing.gapH4,
               Text(
                 '${record.shiftName ?? 'Shift'}'
                 '${record.shiftStartTime != null && record.shiftEndTime != null ? ' • ${record.shiftStartTime} - ${record.shiftEndTime}' : ''}'
                 '${record.lateArrivalMinutes > 0 ? ' • Late ${record.lateArrivalMinutes}m' : ''}'
                 '${record.overtimeMinutes > 0 ? ' • OT ${record.overtimeMinutes}m' : ''}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF617586)),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: isDark ? AppColors.onSurfaceVariantDark : AppColors.onSurfaceVariantLight,
+                ),
               ),
             ],
           ),
         ),
-        trailing: Chip(
-          label: Text(
-            record.status,
-            style: TextStyle(
-              color: record.status.toLowerCase().contains('out')
-                  ? const Color(0xFF0A4A62)
-                  : const Color(0xFF1D7D47),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          backgroundColor: record.status.toLowerCase().contains('out')
-              ? const Color(0xFFDDECF6)
-              : const Color(0xFFDFF4E8),
+        trailing: isCheckIn
+            ? const AppBadge.success(label: 'Present')
+            : const AppBadge.neutral(label: 'Checked Out'),
         ),
-      ),
-    );
-  }
-}
-
-class _MetricChip extends StatelessWidget {
-  const _MetricChip({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.accent = const Color(0xFF0A566F),
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accent.withValues(alpha: 0.18)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: accent),
-          const SizedBox(width: 8),
-          Text(
-            '$label: $value',
-            style: TextStyle(
-              color: accent,
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-            ),
-          ),
-        ],
       ),
     );
   }
