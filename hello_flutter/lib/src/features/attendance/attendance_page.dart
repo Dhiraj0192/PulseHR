@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:local_auth/error_codes.dart' as auth_error;
 import 'package:pulsehr/src/core/models.dart';
 import 'package:pulsehr/src/core/providers.dart';
 import 'package:latlong2/latlong.dart';
@@ -22,6 +25,7 @@ class AttendancePage extends ConsumerStatefulWidget {
 }
 
 class _AttendancePageState extends ConsumerState<AttendancePage> {
+  final _biometricAuth = LocalAuthentication();
   AttendanceContext? _context;
   Position? _position;
   List<AttendanceRecord> _records = const [];
@@ -198,11 +202,77 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
     });
   }
 
+  /// Verifies user identity via biometrics before attendance actions.
+  /// Returns true if authenticated, false otherwise.
+  Future<bool> _verifyBiometric(String reason) async {
+    try {
+      final canCheck = await _biometricAuth.canCheckBiometrics;
+      final supported = await _biometricAuth.isDeviceSupported();
+      if (!canCheck && !supported) {
+        // Device has no biometric hardware — allow action without biometric
+        return true;
+      }
+
+      final authenticated = await _biometricAuth.authenticate(
+        localizedReason: reason,
+        options: const AuthenticationOptions(
+          biometricOnly: false,
+          stickyAuth: true,
+        ),
+      );
+      return authenticated;
+    } on PlatformException catch (e) {
+      if (!mounted) return false;
+      String message;
+      switch (e.code) {
+        case auth_error.notEnrolled:
+          message = 'No biometrics enrolled. Set up fingerprint or face in device settings.';
+          break;
+        case auth_error.lockedOut:
+          message = 'Too many failed attempts. Biometrics temporarily locked.';
+          break;
+        case auth_error.permanentlyLockedOut:
+          message = 'Biometrics permanently locked. Unlock device with PIN first.';
+          break;
+        case auth_error.passcodeNotSet:
+          message = 'No device passcode set. Set up screen lock in settings.';
+          break;
+        default:
+          message = 'Biometric verification failed. Please try again.';
+          break;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _submitCheckIn() async {
     if (!_canSubmitAttendance) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_locationGateMessage)));
       return;
     }
+
+    // Verify identity via biometrics before check-in
+    final verified = await _verifyBiometric('Verify your identity to check in');
+    if (!verified) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Identity verification required for check-in.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+
     final position = _position ?? await _resolvePosition();
     if (position == null) {
       if (!mounted) return;
@@ -235,6 +305,21 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_locationGateMessage)));
       return;
     }
+
+    // Verify identity via biometrics before check-out
+    final verified = await _verifyBiometric('Verify your identity to check out');
+    if (!verified) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Identity verification required for check-out.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
+
     final position = _position ?? await _resolvePosition();
     if (position == null) {
       if (!mounted) return;
@@ -332,7 +417,7 @@ class _AttendancePageState extends ConsumerState<AttendancePage> {
         ].join(','),
       );
     }
-    await Share.share(csv.toString(), subject: 'PulseHR Attendance Export');
+    await Share.share(csv.toString(), subject: 'Smart Office Attendance Export');
   }
 
   String _csvCell(String input) => '"${input.replaceAll('"', '""')}"';

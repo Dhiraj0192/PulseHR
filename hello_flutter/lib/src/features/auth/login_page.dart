@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:local_auth/error_codes.dart' as auth_error;
 import 'package:pulsehr/src/core/design/app_colors.dart';
 import 'package:pulsehr/src/core/design/app_radius.dart';
 import 'package:pulsehr/src/core/design/app_spacing.dart';
@@ -220,6 +222,14 @@ class _LoginPageState extends State<LoginPage> {
                     ? 'Enable Biometrics'
                     : 'Set up fingerprint first';
       });
+
+      // Auto-trigger biometric sign-in when credentials are saved
+      if (_biometricReady && hasSavedCredentials) {
+        // Small delay to let the UI render first
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+        if (!mounted) return;
+        await _signInWithBiometrics();
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -255,6 +265,7 @@ class _LoginPageState extends State<LoginPage> {
         key: _savedPasswordKey,
         value: _passwordController.text,
       );
+      if (!mounted) return;
       await _prepareBiometricSignIn();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -294,19 +305,26 @@ class _LoginPageState extends State<LoginPage> {
       });
 
       final authenticated = await _biometricAuth.authenticate(
-        localizedReason: 'Confirm to enable biometric sign in for PulseHR',
+        localizedReason: 'Confirm your identity to enable biometric sign-in for Smart Office',
         options: const AuthenticationOptions(
-          biometricOnly: false,
+          biometricOnly: true,
           stickyAuth: true,
         ),
       );
+      if (!mounted) return;
       if (!authenticated) {
-        if (!mounted) return;
         setState(() => _isBiometricLoading = false);
         return;
       }
 
       await _handleSignIn(saveForBiometric: true);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = _biometricErrorMessage(e);
+        _isBiometricLoading = false;
+      });
+      return;
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -332,27 +350,40 @@ class _LoginPageState extends State<LoginPage> {
         if (!mounted) return;
         setState(() {
           _isBiometricLoading = false;
+          _biometricReady = false;
+          _biometricLabel = 'Enable Biometrics';
           _error = 'Use email and password once first to enable biometric sign in.';
         });
         return;
       }
 
+      if (!mounted) return;
+
       final authenticated = await _biometricAuth.authenticate(
-        localizedReason: 'Authenticate to access your PulseHR workspace',
+        localizedReason: 'Authenticate to access your Smart Office workspace',
         options: const AuthenticationOptions(
           biometricOnly: false,
           stickyAuth: true,
         ),
       );
+      if (!mounted) return;
       if (!authenticated) {
-        if (!mounted) return;
-        setState(() => _isBiometricLoading = false);
+        setState(() {
+          _isBiometricLoading = false;
+        });
         return;
       }
 
       _emailController.text = savedEmail!;
       _passwordController.text = savedPassword!;
       await _handleSignIn(saveForBiometric: false);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isBiometricLoading = false;
+        _error = _biometricErrorMessage(e);
+      });
+      return;
     } catch (_) {
       if (!mounted) return;
       setState(() {
@@ -363,6 +394,26 @@ class _LoginPageState extends State<LoginPage> {
     }
     if (!mounted) return;
     setState(() => _isBiometricLoading = false);
+  }
+
+  /// Maps platform-specific biometric error codes to user-friendly messages.
+  String _biometricErrorMessage(PlatformException e) {
+    switch (e.code) {
+      case auth_error.notEnrolled:
+        return 'No biometrics enrolled on this device. Set up fingerprint or face in device settings.';
+      case auth_error.lockedOut:
+        return 'Too many failed attempts. Biometrics are temporarily locked. Try again shortly.';
+      case auth_error.permanentlyLockedOut:
+        return 'Biometrics are permanently locked. Unlock your device with PIN/password first.';
+      case auth_error.notAvailable:
+        return 'Biometric hardware is not available on this device.';
+      case auth_error.passcodeNotSet:
+        return 'No device passcode set. Please set up a screen lock in device settings.';
+      case auth_error.otherOperatingSystem:
+        return 'Biometrics are not supported on this platform.';
+      default:
+        return 'Biometric authentication failed. Please try again or use your password.';
+    }
   }
 }
 
