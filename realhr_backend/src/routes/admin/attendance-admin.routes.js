@@ -98,8 +98,8 @@ router.get('/companies/:companyId/attendance', async (req, res, next) => {
     statusStats.totalLateMinutes = Number(metric.totalLateMinutes || 0);
     statusStats.totalOvertimeMinutes = Number(metric.totalOvertimeMinutes || 0);
     const rows = await db.query(
-      `SELECT a.id, DATE_FORMAT(a.attendance_date,'%Y-%m-%d') AS date, u.employee_code AS employeeCode, u.full_name AS employee, u.department, u.designation, u.email, u.phone, COALESCE(u.shift_name, '-') AS shiftName, TIME_FORMAT(u.shift_start_time, '%H:%i') AS shiftStartTime, TIME_FORMAT(u.shift_end_time, '%H:%i') AS shiftEndTime, COALESCE(TIME_FORMAT(a.check_in,'%h:%i %p'),'--') AS checkIn, COALESCE(TIME_FORMAT(a.check_out,'%h:%i %p'),'--') AS checkOut, COALESCE(a.late_arrival_minutes, 0) AS lateArrivalMinutes, COALESCE(a.overtime_minutes, 0) AS overtimeMinutes, a.status FROM attendance a INNER JOIN users u ON u.id=a.user_id WHERE ${filters.join(' AND ')} ORDER BY ${sortMap[sortBy]} ${sortDir}, u.full_name ASC LIMIT ? OFFSET ?`,
-      [...params, pageSize, offset]);
+      `SELECT a.id, DATE_FORMAT(a.attendance_date,'%Y-%m-%d') AS date, u.employee_code AS employeeCode, u.full_name AS employee, u.department, u.designation, u.email, u.phone, COALESCE(u.shift_name, '-') AS shiftName, TIME_FORMAT(u.shift_start_time, '%H:%i') AS shiftStartTime, TIME_FORMAT(u.shift_end_time, '%H:%i') AS shiftEndTime, COALESCE(TIME_FORMAT(a.check_in,'%h:%i %p'),'--') AS checkIn, COALESCE(TIME_FORMAT(a.check_out,'%h:%i %p'),'--') AS checkOut, COALESCE(a.late_arrival_minutes, 0) AS lateArrivalMinutes, COALESCE(a.overtime_minutes, 0) AS overtimeMinutes, a.status FROM attendance a INNER JOIN users u ON u.id=a.user_id WHERE ${filters.join(' AND ')} ORDER BY ${sortMap[sortBy]} ${sortDir}, u.full_name ASC LIMIT ${pageSize} OFFSET ${offset}`,
+      params);
     return res.status(200).json({ data: rows, meta: { page, pageSize, total, totalPages, sortBy, sortDir: sortDir.toLowerCase(), stats: statusStats } });
   } catch (error) { return next(error); }
 });

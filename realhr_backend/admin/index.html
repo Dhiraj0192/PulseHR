@@ -3,58 +3,86 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="SmartOffice Admin Console — Multi-company workforce management" />
   <title>SmartOffice Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+
+  <!-- ── LOGIN ─────────────────────────────────────── -->
   <div id="loginView" class="login-shell">
     <div class="login-card">
       <div class="brand-block">
-        <div class="brand-icon">RH</div>
+        <div class="brand-icon">SO</div>
         <div>
           <h1>SmartOffice Admin</h1>
           <p>Multi-company workforce command center</p>
         </div>
       </div>
       <form id="loginForm" class="stack">
-        <label>Email</label>
-        <input id="email" type="email" value="admin@smartoffice.com" required />
-        <label>Password</label>
-        <input id="password" type="password" value="Admin@123" required />
-        <button type="submit">Sign In</button>
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="admin@smartoffice.com" required autocomplete="username" />
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Password" required autocomplete="current-password" />
+        <button type="submit" id="loginBtn">Sign In</button>
       </form>
-      <p id="loginError" class="error"></p>
+      <p id="loginError" class="error" role="alert"></p>
     </div>
   </div>
 
+  <!-- ── APP SHELL ─────────────────────────────────── -->
   <div id="adminView" class="hidden app-layout">
-    <aside class="sidebar">
-      <div>
-        <h2>SmartOffice</h2>
-        <p id="adminIdentity" class="muted"></p>
+
+    <!-- Mobile header bar -->
+    <div class="mobile-header">
+      <button id="hamburgerBtn" class="hamburger-btn" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <span class="mobile-brand">SmartOffice</span>
+    </div>
+
+    <!-- Sidebar overlay (mobile) -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-icon sm">SO</div>
+          <div>
+            <h2>SmartOffice</h2>
+            <p id="adminIdentity" class="muted"></p>
+          </div>
+        </div>
+        <div class="company-selector">
+          <label class="label">Active Company</label>
+          <select id="companySelect"></select>
+        </div>
       </div>
-      <div>
-        <label class="label">Active Company</label>
-        <select id="companySelect"></select>
-      </div>
-      <nav class="menu">
-        <button class="menu-btn active" data-tab="overviewTab">Overview</button>
-        <button class="menu-btn" data-tab="analyticsTab">Company Analytics</button>
-        <button class="menu-btn" data-tab="activitiesTab">Recent Activities</button>
-        <button class="menu-btn" data-tab="attendanceTab">Attendance</button>
-        <button class="menu-btn" data-tab="companiesTab">Companies</button>
-        <button class="menu-btn" data-tab="sopTab">SOP Dashboard</button>
-        <button class="menu-btn" data-tab="departmentsTab">Departments</button>
-        <button class="menu-btn" data-tab="usersTab">Users</button>
-        <button class="menu-btn" data-tab="leaveTab">Leave Approvals</button>
-        <button class="menu-btn" data-tab="payrollTab">Payroll</button>
-        <button class="menu-btn" data-tab="performanceTab">Performance</button>
-        <button class="menu-btn" data-tab="announcementsTab">Announcements</button>
+
+      <nav class="menu" role="navigation" aria-label="Admin navigation">
+        <button class="menu-btn active" data-tab="overviewTab">📊 Overview</button>
+        <button class="menu-btn" data-tab="analyticsTab">📈 Analytics</button>
+        <button class="menu-btn" data-tab="activitiesTab">🕐 Activities</button>
+        <button class="menu-btn" data-tab="attendanceTab">🗓 Attendance</button>
+        <button class="menu-btn" data-tab="companiesTab">🏢 Companies</button>
+        <button class="menu-btn" data-tab="sopTab">📋 SOPs</button>
+        <button class="menu-btn" data-tab="departmentsTab">🏬 Departments</button>
+        <button class="menu-btn" data-tab="usersTab">👥 Users</button>
+        <button class="menu-btn" data-tab="leaveTab">🌴 Leave Approvals</button>
+        <button class="menu-btn" data-tab="payrollTab">💰 Payroll</button>
+        <button class="menu-btn" data-tab="performanceTab">🎯 Performance</button>
+        <button class="menu-btn" data-tab="announcementsTab">📢 Announcements</button>
       </nav>
-      <button id="logoutBtn" class="ghost danger">Logout</button>
+
+      <button id="logoutBtn" class="ghost danger logout-btn">Logout</button>
     </aside>
 
+    <!-- ── MAIN CONTENT ─────────────────────────────── -->
     <main class="main">
+
+      <!-- OVERVIEW -->
       <section id="overviewTab" class="tab active">
         <div class="hero">
           <h3>Admin Dashboard</h3>
@@ -64,7 +92,7 @@
         <div class="panel-grid two mt">
           <div class="panel">
             <h3>Company Analytics</h3>
-            <div id="analyticsMini" class="mini-cards"></div>
+            <div id="analyticsMini" class="mini-stats"></div>
           </div>
           <div class="panel">
             <h3>Recent Activities</h3>
@@ -73,6 +101,7 @@
         </div>
       </section>
 
+      <!-- ANALYTICS -->
       <section id="analyticsTab" class="tab">
         <div class="panel">
           <h3>Company Analytics</h3>
@@ -80,6 +109,7 @@
         </div>
       </section>
 
+      <!-- ACTIVITIES -->
       <section id="activitiesTab" class="tab">
         <div class="panel">
           <h3>Recent Activities</h3>
@@ -87,6 +117,7 @@
         </div>
       </section>
 
+      <!-- ATTENDANCE -->
       <section id="attendanceTab" class="tab">
         <div class="panel-grid two">
           <div class="panel">
@@ -94,8 +125,8 @@
             <form id="attendanceFilterForm" class="stack">
               <select name="period" id="attendancePeriod">
                 <option value="today">Today</option>
-                <option value="monthly">Monthly</option>
-                <option value="yearly">Yearly</option>
+                <option value="monthly">This Month</option>
+                <option value="yearly">This Year</option>
                 <option value="custom">Custom Range</option>
               </select>
               <input name="name" id="attendanceName" placeholder="Employee name" />
@@ -107,16 +138,16 @@
               </div>
               <div class="dual">
                 <button type="submit">Apply Filters</button>
-                <button id="attendanceClearBtn" type="button" class="ghost-dark">Clear</button>
+                <button id="attendanceClearBtn" type="button" class="btn-outline">Clear</button>
               </div>
             </form>
           </div>
           <div class="panel">
-            <div class="attendance-head">
+            <div class="panel-header">
               <h3>Staff Attendance</h3>
-              <div class="attendance-meta">
+              <div class="panel-header-actions">
                 <span id="attendanceCount" class="badge neutral">0 records</span>
-                <button id="attendanceRefreshBtn" type="button" class="action-btn">Refresh</button>
+                <button id="attendanceRefreshBtn" type="button" class="btn-outline btn-sm">↻ Refresh</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -124,77 +155,90 @@
                 <thead>
                   <tr><th>Date</th><th>Employee</th><th>Department</th><th>Check In</th><th>Check Out</th><th>Status</th></tr>
                 </thead>
-                <tbody></tbody>
+                <tbody>
+                  <tr class="empty-row"><td colspan="6">No attendance records found.</td></tr>
+                </tbody>
               </table>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- COMPANIES -->
       <section id="companiesTab" class="tab">
         <div class="panel-grid two">
           <div class="panel">
             <h3>Create Company</h3>
             <form id="companyForm" class="stack">
               <input name="name" placeholder="Company Name" required />
-              <input name="code" placeholder="Company Code (e.g., ACME-NP)" required />
+              <input name="code" placeholder="Company Code (e.g. ACME-NP)" required />
               <input name="industry" placeholder="Industry" required />
               <input name="contactEmail" placeholder="Contact Email" type="email" required />
               <input name="contactPhone" placeholder="Contact Phone" required />
-              <textarea name="address" placeholder="Address" rows="3"></textarea>
+              <textarea name="address" placeholder="Address" rows="2"></textarea>
               <div class="dual">
                 <input name="officeLatitude" placeholder="Office Latitude" type="number" step="any" />
                 <input name="officeLongitude" placeholder="Office Longitude" type="number" step="any" />
               </div>
               <input name="officeRadiusMeters" placeholder="Office Radius (meters)" type="number" min="1" value="200" />
-              <button type="submit">Create Company</button>
-              <p id="companyMsg" class="small-msg"></p>
+              <button type="submit" id="companySubmitBtn">Create Company</button>
+              <p id="companyMsg" class="form-msg" role="status"></p>
             </form>
           </div>
           <div class="panel">
             <h3>All Companies</h3>
-            <table class="table" id="companiesTable">
-              <thead>
-                <tr><th>Name</th><th>Code</th><th>Industry</th><th>Office</th><th>Radius</th><th>Contact</th><th>Actions</th></tr>
-              </thead>
-              <tbody></tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="table" id="companiesTable">
+                <thead>
+                  <tr><th>Name</th><th>Code</th><th>Industry</th><th>Office</th><th>Radius</th><th>Contact</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row"><td colspan="7">No companies found.</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
 
+      <!-- SOPS -->
       <section id="sopTab" class="tab">
         <div class="panel-grid two">
           <div class="panel">
             <h3>Create SOP</h3>
             <form id="sopForm" class="stack">
               <input name="title" placeholder="SOP Title" required />
-              <textarea name="objective" placeholder="Objective" rows="3" required></textarea>
-              <textarea name="scope" placeholder="Scope" rows="3" required></textarea>
+              <textarea name="objective" placeholder="Objective" rows="2" required></textarea>
+              <textarea name="scope" placeholder="Scope" rows="2" required></textarea>
               <select name="ownerDepartmentId" id="sopDepartmentSelect"></select>
               <select name="ownerManagerId" id="sopManagerSelect"></select>
               <select name="status">
                 <option value="Draft">Draft</option>
-                <option value="Review">Review</option>
+                <option value="Review">In Review</option>
                 <option value="Published">Published</option>
               </select>
               <input name="version" placeholder="Version" value="1.0" />
-              <button type="submit">Create SOP</button>
-              <p id="sopMsg" class="small-msg"></p>
+              <button type="submit" id="sopSubmitBtn">Create SOP</button>
+              <p id="sopMsg" class="form-msg" role="status"></p>
             </form>
           </div>
           <div class="panel">
             <h3>SOP Dashboard</h3>
-            <table class="table" id="sopTable">
-              <thead>
-                <tr><th>Title</th><th>Status</th><th>Version</th><th>Department</th><th>Manager</th><th>Actions</th></tr>
-              </thead>
-              <tbody></tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="table" id="sopTable">
+                <thead>
+                  <tr><th>Title</th><th>Status</th><th>Version</th><th>Department</th><th>Manager</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row"><td colspan="6">No SOPs found.</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
 
+      <!-- DEPARTMENTS -->
       <section id="departmentsTab" class="tab">
         <div class="panel-grid two">
           <div class="panel">
@@ -202,30 +246,35 @@
             <form id="departmentForm" class="stack">
               <input name="name" placeholder="Department Name" required />
               <select name="managerUserId" id="departmentManagerSelect"></select>
-              <button type="submit">Create Department</button>
-              <p id="departmentMsg" class="small-msg"></p>
+              <button type="submit" id="deptSubmitBtn">Create Department</button>
+              <p id="departmentMsg" class="form-msg" role="status"></p>
             </form>
           </div>
           <div class="panel">
             <h3>Department Managers</h3>
-            <table class="table" id="departmentsTable">
-              <thead><tr><th>Department</th><th>Manager</th><th>Actions</th></tr></thead>
-              <tbody></tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="table" id="departmentsTable">
+                <thead><tr><th>Department</th><th>Manager</th><th>Actions</th></tr></thead>
+                <tbody>
+                  <tr class="empty-row"><td colspan="3">No departments found.</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
 
+      <!-- USERS -->
       <section id="usersTab" class="tab">
         <div class="panel-grid two">
           <div class="panel">
             <h3>Create User</h3>
             <form id="createUserForm" class="stack">
               <input name="fullName" placeholder="Full Name" required />
-              <input name="email" placeholder="Email" type="email" required />
-              <input name="password" placeholder="Password" type="password" required />
+              <input name="email" placeholder="Email" type="email" required autocomplete="off" />
+              <input name="password" placeholder="Password" type="password" required autocomplete="new-password" />
               <select name="role" required>
-                <option value="employee">Staff</option>
+                <option value="employee">Staff / Employee</option>
                 <option value="department_manager">Department Manager</option>
                 <option value="hr_manager">HR Manager</option>
                 <option value="super_admin">Super Admin</option>
@@ -234,82 +283,184 @@
               <select name="managerUserId" id="userManagerSelect"></select>
               <input name="designation" placeholder="Designation" />
               <input name="phone" placeholder="Phone" />
-              <button type="submit">Create User</button>
-              <p id="createUserMsg" class="small-msg"></p>
+              <button type="submit" id="createUserBtn">Create User</button>
+              <p id="createUserMsg" class="form-msg" role="status"></p>
             </form>
           </div>
           <div class="panel">
             <h3>Company Users</h3>
-            <table class="table" id="usersTable">
+            <div class="table-wrap">
+              <table class="table" id="usersTable">
+                <thead>
+                  <tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row"><td colspan="6">No users found.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEAVE APPROVALS -->
+      <section id="leaveTab" class="tab">
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Leave Approval Queue</h3>
+            <div class="panel-header-actions">
+              <span id="pendingLeaveCount" class="badge warning"></span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="leavesTable">
               <thead>
-                <tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Actions</th></tr>
+                <tr><th>Employee</th><th>Type</th><th>Period</th><th>Days</th><th>Status</th><th>Actions</th></tr>
               </thead>
-              <tbody></tbody>
+              <tbody>
+                <tr class="empty-row"><td colspan="6">No leave requests found.</td></tr>
+              </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <section id="leaveTab" class="tab">
-        <div class="panel">
-          <h3>Leave Approval Queue</h3>
-          <table class="table" id="leavesTable">
-            <thead>
-              <tr><th>Employee</th><th>Type</th><th>Period</th><th>Status</th><th>Actions</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </section>
-
+      <!-- PAYROLL -->
       <section id="payrollTab" class="tab">
-        <div class="panel">
-          <h3>Payroll Management</h3>
-          <table class="table" id="payrollTable">
-            <thead>
-              <tr><th>Employee</th><th>Month</th><th>Gross</th><th>Deduction</th><th>Net</th><th>Actions</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+        <div class="panel-grid two">
+          <div class="panel">
+            <h3>Add Payroll Record</h3>
+            <form id="payrollForm" class="stack">
+              <select name="userId" id="payrollUserSelect" required></select>
+              <input name="salaryMonth" type="month" required />
+              <input name="monthLabel" placeholder="Month Label (e.g. June 2025)" />
+              <div class="dual">
+                <input name="grossAmount" type="number" min="0" step="0.01" placeholder="Gross Amount" required />
+                <input name="deductionAmount" type="number" min="0" step="0.01" placeholder="Deductions" required />
+              </div>
+              <select name="paymentType">
+                <option value="">Payment Type (optional)</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cash">Cash</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+              <button type="submit" id="payrollSubmitBtn">Add Payroll Record</button>
+              <p id="payrollMsg" class="form-msg" role="status"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Payroll Management</h3>
+            <p class="hint-text">ℹ️ Payroll records are immutable after creation.</p>
+            <div class="table-wrap">
+              <table class="table" id="payrollTable">
+                <thead>
+                  <tr><th>Employee</th><th>Month</th><th>Gross</th><th>Deduction</th><th>Net</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row"><td colspan="6">No payroll records found.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
+      <!-- PERFORMANCE -->
       <section id="performanceTab" class="tab">
-        <div class="panel">
-          <h3>Performance Management</h3>
-          <table class="table" id="performanceTable">
-            <thead>
-              <tr><th>Employee</th><th>Title</th><th>Progress</th><th>Actions</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+        <div class="panel-grid two">
+          <div class="panel">
+            <h3>Add Performance Item</h3>
+            <form id="performanceForm" class="stack">
+              <select name="userId" id="perfUserSelect" required></select>
+              <input name="title" placeholder="KPI / Goal Title" required />
+              <div class="field-group">
+                <label>Progress (%)</label>
+                <input name="progress" type="number" min="0" max="100" placeholder="0–100" value="0" />
+              </div>
+              <button type="submit" id="perfSubmitBtn">Add Performance Item</button>
+              <p id="performanceMsg" class="form-msg" role="status"></p>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Performance Management</h3>
+            <div class="table-wrap">
+              <table class="table" id="performanceTable">
+                <thead>
+                  <tr><th>Employee</th><th>Title</th><th>Progress</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row"><td colspan="4">No performance items found.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </section>
 
+      <!-- ANNOUNCEMENTS -->
       <section id="announcementsTab" class="tab">
         <div class="panel-grid two">
           <div class="panel">
             <h3>Create Announcement</h3>
             <form id="announcementForm" class="stack">
               <input name="title" placeholder="Announcement Title" required />
-              <textarea name="message" placeholder="Announcement message" rows="4"></textarea>
-              <button type="submit">Publish</button>
-              <p id="announcementMsg" class="small-msg"></p>
+              <textarea name="message" placeholder="Announcement message…" rows="4"></textarea>
+              <button type="submit" id="announcementSubmitBtn">Publish</button>
+              <p id="announcementMsg" class="form-msg" role="status"></p>
             </form>
           </div>
           <div class="panel">
             <h3>Announcements</h3>
-            <table class="table" id="announcementsTable">
-              <thead>
-                <tr><th>Title</th><th>Message</th><th>Created</th><th>Actions</th></tr>
-              </thead>
-              <tbody></tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="table" id="announcementsTable">
+                <thead>
+                  <tr><th>Title</th><th>Message</th><th>Created</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="empty-row"><td colspan="4">No announcements found.</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </section>
-    </main>
+
+    </main><!-- /main -->
+  </div><!-- /adminView -->
+
+  <!-- ── MODAL DIALOG ──────────────────────────────── -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle"></h3>
+        <button class="modal-close" id="modalCloseBtn" aria-label="Close dialog">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="modalCancelBtn">Cancel</button>
+        <button class="btn-primary" id="modalSaveBtn">Save</button>
+      </div>
+    </div>
   </div>
+
+  <!-- ── CONFIRM DIALOG ────────────────────────────── -->
+  <div id="confirmOverlay" class="modal-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card confirm-card">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirm Action</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="confirmCancelBtn">Cancel</button>
+        <button class="btn-danger" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOAST CONTAINER ───────────────────────────── -->
+  <div id="toastContainer" class="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
 
   <script src="./app.js"></script>
 </body>

@@ -6,7 +6,7 @@ function canAccessCompany(req, companyId) {
 }
 
 function isDepartmentScopedManager(req) {
-  return req.user.role === 'manager';
+  return req.user.role === 'department_manager';
 }
 
 function hasManagerDepartmentScope(req) {
